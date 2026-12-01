@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="PDF 문제집">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1e2e4e"/>
+      <stop offset="1" stop-color="#0b0f18"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect x="152" y="127" width="212" height="270" rx="13" fill="#0a0f18" opacity=".45"/>
+  <rect x="150" y="125" width="212" height="270" rx="13" fill="#fafbfd"/>
+  <g fill="#cdd4e1">
+    <rect x="180" y="185" width="150" height="11" rx="5.5"/>
+    <rect x="180" y="220" width="150" height="11" rx="5.5"/>
+    <rect x="180" y="290" width="115" height="11" rx="5.5"/>
+  </g>
+  <rect x="175" y="250" width="125" height="17" rx="8" fill="#facc15" opacity=".55"/>
+  <path d="M180 345 C 220 305, 250 385, 290 345 S 330 305, 345 345"
+        fill="none" stroke="#4f8cff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>월 적립 계산기</title>
+<style>
+  :root{
+    --bg:#0f1117; --card:#181b24; --line:#262a36; --text:#e9ecf3;
+    --muted:#9aa3b5; --accent:#9a7bff; --ok:#3ddc97; --warn:#ffb84d;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    font-size:15px;line-height:1.5;padding:16px 14px 60px;max-width:720px;margin:0 auto}
+  h1{font-size:19px;margin:4px 0 2px}
+  .sub{color:var(--muted);font-size:13px;margin-bottom:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .row+.row{margin-top:10px}
+  label{color:var(--muted);font-size:13px;min-width:70px}
+  input[type=number],input[type=text],input[type=date],input[type=month]{
+    background:#10131b;color:var(--text);border:1px solid var(--line);border-radius:9px;
+    padding:9px 10px;font-size:15px;width:100%;font-family:inherit}
+  input:focus{outline:none;border-color:var(--accent)}
+  button{background:var(--accent);color:#12101c;border:0;border-radius:10px;
+    padding:11px 14px;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer}
+  button.ghost{background:transparent;color:var(--text);border:1px solid var(--line);font-weight:500}
+  button:active{transform:scale(.99)}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  /* 열 폭을 고정해 좁은 화면에서도 금액이 줄바꿈되지 않게 */
+  #etfTable{table-layout:fixed}
+  #etfTable .c-price{width:96px}
+  #etfTable .c-qty{width:92px}
+  #etfTable .c-amt{width:112px}
+  th{color:var(--muted);font-weight:500;text-align:right;padding:6px 4px;border-bottom:1px solid var(--line);font-size:12px}
+  th:first-child,td:first-child{text-align:left}
+  td{padding:8px 4px;border-bottom:1px solid #1e2230;text-align:right;vertical-align:middle}
+  .name{font-size:13px;line-height:1.3}
+  .code{color:var(--muted);font-size:11px}
+  .num{font-variant-numeric:tabular-nums}
+  td.num{white-space:nowrap}
+  .cell{width:100%;text-align:right;padding:6px 8px;font-size:13.5px
+    -moz-appearance:textfield;appearance:textfield}
+  /* 표 안의 숫자칸은 증감 화살표를 숨겨 좁은 화면에서도 숫자가 잘리지 않게 */
+  .cell::-webkit-outer-spin-button,.cell::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .foot{color:var(--muted);font-size:12px;margin-top:10px}
+  .total{display:flex;justify-content:space-between;font-size:14px;padding-top:10px;margin-top:4px;border-top:1px solid var(--line)}
+  .total b{font-size:17px}
+  .err{color:var(--warn);font-size:12.5px;margin-top:8px}
+  details summary{cursor:pointer;color:var(--muted);font-size:13px}
+  .hint{color:var(--muted);font-size:12px;margin-top:6px}
+  /* 계좌 전환 탭 */
+  .tabs{display:flex;gap:6px;background:#141722;border:1px solid var(--line);
+    border-radius:12px;padding:4px;margin-bottom:8px}
+  .tab{flex:1;background:transparent;color:var(--muted);border:0;border-radius:9px;
+    padding:9px 8px;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;
+    white-space:nowrap;line-height:1.2}
+  .tab.active{background:var(--accent);color:#12101c}
+  .tab:active{transform:none}
+  /* 좁은 화면(스마트폰)에서 단가 5자리가 잘리지 않도록 */
+  @media (max-width:430px){
+    body{padding:12px 10px 48px}
+    .card{padding:10px}
+    th,td{padding:7px 2px}
+    th{font-size:11.5px}
+    .cell{width:100%;padding:6px 4px;font-size:13px}
+    .name{font-size:12px}
+    .code{font-size:10.5px}
+    #etfTable .c-price{width:74px}
+    #etfTable .c-qty{width:50px}
+    #etfTable .c-amt{width:86px}
+    .tab{font-size:13.5px;padding:9px 6px}
+  }
+</style>
+</head>
+<body>
+
+<h1>월 적립 계산기</h1>
+<div class="sub">정해진 금액을 그날 단가로 나눠 수량을 계산합니다. 수량을 직접 고쳐도 금액과 잔액이 다시 계산됩니다.</div>
+
+<div class="tabs" role="tablist" aria-label="계좌 선택">
+  <button class="tab active" role="tab" aria-selected="true" data-acc="pension">연금저축</button>
+  <button class="tab" role="tab" aria-selected="false" data-acc="irp">IRP</button>
+</div>
+<div class="hint" id="accNote" style="margin:0 0 12px 2px"></div>
+
+<div class="card">
+  <div class="row">
+    <label>매월 총액</label>
+    <input type="number" id="totalAmount" value="700000" step="10000" style="flex:1">
+  </div>
+  <div class="row">
+    <label>매수일</label>
+    <input type="number" id="buyDay" value="28" min="1" max="31" style="width:80px">
+    <label style="min-width:auto">계산할 달</label>
+    <input type="month" id="targetMonth" style="flex:1">
+  </div>
+  <div class="row">
+    <label>기준일</label>
+    <input type="date" id="priceDate" style="flex:1">
+  </div>
+  <div class="row" style="margin-top:12px">
+    <button id="refreshBtn" style="flex:1">그날 종가로 계산</button>
+    <button class="ghost" id="calcBtn">다시 계산</button>
+  </div>
+  <div class="row" style="margin-top:10px">
+    <label style="min-width:auto;display:flex;gap:8px;align-items:center;font-size:13px;color:var(--text)">
+      <input type="checkbox" id="topupChk" checked style="width:16px;height:16px">
+      남는 금액으로 한 주씩 더 담기
+    </label>
+  </div>
+  <div class="err" id="err"></div>
+  <div class="hint" id="status"></div>
+</div>
+
+<div class="card">
+  <table id="etfTable">
+    <colgroup>
+      <col>
+      <col class="c-price">
+      <col class="c-qty">
+      <col class="c-amt">
+    </colgroup>
+    <thead>
+      <tr>
+        <th>종목 / 비중</th>
+        <th>단가</th>
+        <th>수량</th>
+        <th>매수금액</th>
+      </tr>
+    </thead>
+    <tbody id="tbody"></tbody>
+  </table>
+  <div class="total"><span>합계</span><b id="sumLine">-</b></div>
+  <div class="hint" id="basis">-</div>
+</div>
+
+<div class="card">
+  <div class="row" style="justify-content:space-between">
+    <b style="font-size:14px" id="histTitle">이번 달 기록</b>
+    <button class="ghost" id="saveBtn" style="padding:8px 12px;font-size:13px">기록 저장</button>
+  </div>
+  <table style="margin-top:10px">
+    <thead><tr><th>월</th><th>총액</th><th>매수금액</th><th>잔액</th></tr></thead>
+    <tbody id="histBody"></tbody>
+  </table>
+  <div class="foot" id="histFoot"></div>
+</div>
+
+<details class="card">
+  <summary>종목·비중 직접 수정하기</summary>
+  <div id="editArea" style="margin-top:12px"></div>
+  <div class="row" style="margin-top:10px">
+    <button class="ghost" id="addBtn" style="flex:1;font-size:13px;padding:9px">종목 추가</button>
+    <button class="ghost" id="resetBtn" style="flex:1;font-size:13px;padding:9px">기본값 복원</button>
+  </div>
+</details>
+
+<script>
+const DEFAULT_PENSION = [
+  {name:"KODEX 미국S&P500",           code:"379800", weight:16.67},
+  {name:"KODEX 미국나스닥100",         code:"379810", weight:16.67},
+  {name:"KODEX TDF2040액티브",         code:"433980", weight:16.67},
+  {name:"KODEX 미국배당커버드콜액티브", code:"441640", weight:16.66},
+  {name:"ACE 미국빅테크TOP7 Plus",     code:"465580", weight:16.67},
+  {name:"KODEX 한국부동산리츠인프라",   code:"476800", weight:16.66}
+];
+
+const DEFAULT_IRP = [
+  {name:"KODEX 미국S&P500",           code:"379800", weight:50},
+  {name:"KODEX 미국나스닥100",         code:"379810", weight:20},
+  {name:"KODEX 미국배당커버드콜액티브", code:"441640", weight:15},
+  {name:"KODEX TDF2040액티브",         code:"433980", weight:15}
+];
+
+const DEFAULT_BY_ACCOUNT = {pension: DEFAULT_PENSION, irp: DEFAULT_IRP};
+const ACCOUNT_LABEL = {pension:"연금저축", irp:"IRP"};
+const ACCOUNT_ORDER = ["pension", "irp"];
+
+const LS_KEY = "monthly-etf-calc-v3";      // 두 계좌 통합 저장
+const LEGACY_KEY = "monthly-etf-calc-v2";  // 이전 버전(연금저축 단일)
+const LEGACY_HIST = "monthly-etf-hist-v2";
+
+let data;                                  // {active, accounts:{pension:{etfs,prices,qtys,history}, irp:{...}}}
+let etfs, prices, qtys, history;           // 현재 보고 있는 계좌의 값(참조)
+let market = {days:[], series:{}};         // prices.json
+
+function blankAccount(kind){
+  return {
+    etfs: (DEFAULT_BY_ACCOUNT[kind] || []).map(x=>({...x})),
+    prices: {}, qtys: {}, history: []
+  };
+}
+function normalizeAccount(a, kind){
+  const d = blankAccount(kind);
+  if(!a || typeof a !== "object") return d;
+  if(Array.isArray(a.etfs) && a.etfs.length){
+    d.etfs = a.etfs.map(x=>({name:String(x.name||""), code:String(x.code||""), weight:Number(x.weight)||0}));
+  }
+  if(a.prices && typeof a.prices === "object") d.prices = {...a.prices};
+  if(a.qtys && typeof a.qtys === "object") d.qtys = {...a.qtys};
+  if(Array.isArray(a.history)) d.history = a.history;
+  return d;
+}
+
+function loadState(){
+  let s = null;
+  try{ s = JSON.parse(localStorage.getItem(LS_KEY) || "null"); }catch(e){}
+  if(s && s.accounts){
+    data = {
+      active: s.active === "irp" ? "irp" : "pension",
+      accounts: {
+        pension: normalizeAccount(s.accounts.pension, "pension"),
+        irp: normalizeAccount(s.accounts.irp, "irp")
+      }
+    };
+  }else{
+    data = {active:"pension", accounts:{pension: blankAccount("pension"), irp: blankAccount("irp")}};
+    // 이전 버전(연금저축만 있던 시절)의 종목·단가·수량·기록을 연금저축 계좌로 이어받기
+    try{
+      const old = JSON.parse(localStorage.getItem(LEGACY_KEY) || "null");
+      if(old){
+        const p = data.accounts.pension;
+        if(Array.isArray(old.etfs) && old.etfs.length){
+          p.etfs = old.etfs.map(x=>({name:String(x.name||""), code:String(x.code||""), weight:Number(x.weight)||0}));
+        }
+        if(old.prices && typeof old.prices === "object") p.prices = {...old.prices};
+        if(old.qtys && typeof old.qtys === "object") p.qtys = {...old.qtys};
+      }
+      const oldHist = JSON.parse(localStorage.getItem(LEGACY_HIST) || "[]");
+      if(Array.isArray(oldHist)) data.accounts.pension.history = oldHist;
+    }catch(e){}
+  }
+  bindActive();
+}
+
+function bindActive(){
+  const a = data.accounts[data.active];
+  etfs = a.etfs; prices = a.prices; qtys = a.qtys; history = a.history;
+}
+
+function save(){
+  const a = data.accounts[data.active];
+  a.etfs = etfs; a.prices = prices; a.qtys = qtys; a.history = history;
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(data)); }catch(e){}
+}
+
+function won(n){
+  return (Math.round(n)).toLocaleString("ko-KR") + "원";
+}
+function monthKey(){
+  const v = document.getElementById("targetMonth") ? document.getElementById("targetMonth").value : "";
+  if(v) return v;
+  const d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0");
+}
+
+/* 기준일 이하의 가장 가까운 종가 */
+function closeOnOrBefore(code, day){
+  const s = market.series[code];
+  if(!s || !market.days.length) return {price:0, day:""};
+  let idx = -1;
+  for(let i=0;i<market.days.length;i++){
+    if(market.days[i] <= day) idx = i; else break;
+  }
+  for(let i=idx;i>=0;i--){
+    const v = s[i];
+    if(v) return {price:v, day:market.days[i]};
+  }
+  return {price:0, day:""};
+}
+
+/* 기준일 종가를 두 계좌 모두에 적용 (계좌를 바꿔도 단가가 어긋나지 않도록) */
+function applyDate(){
+  const day = document.getElementById("priceDate").value;
+  if(!day || !market.days.length) return;
+  const used = [];
+  ACCOUNT_ORDER.forEach(kind=>{
+    const a = data.accounts[kind];
+    a.etfs.forEach(e=>{
+      const r = closeOnOrBefore(e.code, day);
+      if(r.price>0){ a.prices[e.code] = r.price; used.push(r.day); }
+    });
+  });
+  save();
+  const newest = used.sort().pop() || "";
+  const st = document.getElementById("status");
+  st.textContent = newest ? (newest + " 종가를 적용했어요.") : "";
+  render();
+}
+
+function render(){
+  const tb = document.getElementById("tbody");
+  tb.innerHTML = "";
+  etfs.forEach((e,i)=>{
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td><div class="name">${e.name}</div><div class="code">${e.code} · ${e.weight}%</div></td>
+      <td><input class="cell" type="number" data-price="${i}" value="${prices[e.code]||""}" placeholder="단가"></td>
+      <td><input class="cell" type="number" data-qty="${i}" value="${qtys[e.code]??""}" placeholder="-"></td>
+      <td class="num" id="amt-${i}">-</td>`;
+    tb.appendChild(tr);
+  });
+  tb.querySelectorAll("input[data-price]").forEach(inp=>{
+    inp.addEventListener("input", ()=>{
+      const i = Number(inp.dataset.price);
+      const v = Number(inp.value.replace(/[^0-9.]/g,""));
+      if(v>0) prices[etfs[i].code] = v; else delete prices[etfs[i].code];
+      save(); compute();
+    });
+  });
+  tb.querySelectorAll("input[data-qty]").forEach(inp=>{
+    inp.addEventListener("input", ()=>{
+      const i = Number(inp.dataset.qty);
+      const raw = inp.value.replace(/[^0-9]/g,"");
+      if(raw === "") delete qtys[etfs[i].code];
+      else qtys[etfs[i].code] = Number(raw);
+      save(); compute();
+    });
+  });
+  renderEdit();
+  updateAccNote();
+  compute();
+  renderHist();
+}
+
+function updateAccNote(){
+  const el = document.getElementById("accNote");
+  if(!el) return;
+  const sumW = etfs.reduce((a,e)=>a+Number(e.weight||0),0);
+  const wTxt = Math.abs(sumW-100) < 0.05 ? "100%" : (Math.round(sumW*100)/100) + "%";
+  el.textContent = ACCOUNT_LABEL[data.active] + " · " + etfs.length + "종목 · 비중 합계 " + wTxt;
+}
+
+function updateTabs(){
+  document.querySelectorAll(".tab").forEach(b=>{
+    const on = b.dataset.acc === data.active;
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-selected", on ? "true" : "false");
+  });
+  const t = document.getElementById("histTitle");
+  if(t) t.textContent = "이번 달 기록 · " + ACCOUNT_LABEL[data.active];
+}
+
+function switchAccount(kind){
+  if(!data.accounts[kind] || data.active === kind) return;
+  save();
+  data.active = kind;
+  bindActive();
+  save();
+  document.getElementById("status").textContent = "";
+  updateTabs();
+  render();
+}
+
+function renderEdit(){
+  const area = document.getElementById("editArea");
+  area.innerHTML = "";
+  etfs.forEach((e,i)=>{
+    const d = document.createElement("div");
+    d.className = "row";
+    d.innerHTML = `
+      <input type="text" data-name="${i}" value="${e.name}" style="flex:2;font-size:13.5px;padding:8px">
+      <input type="text" data-code="${i}" value="${e.code}" style="width:86px;font-size:13.5px;padding:8px">
+      <input type="number" data-weight="${i}" value="${e.weight}" step="0.01" style="width:70px;font-size:13.5px;padding:8px">
+      <button class="ghost" data-del="${i}" style="padding:8px 10px;font-size:13px">×</button>`;
+    area.appendChild(d);
+  });
+  area.querySelectorAll("[data-name]").forEach(inp=>inp.addEventListener("input",()=>{
+    etfs[Number(inp.dataset.name)].name = inp.value; save(); compute();
+  }));
+  area.querySelectorAll("[data-code]").forEach(inp=>inp.addEventListener("input",()=>{
+    etfs[Number(inp.dataset.code)].code = inp.value.trim(); save(); compute();
+  }));
+  area.querySelectorAll("[data-weight]").forEach(inp=>inp.addEventListener("input",()=>{
+    etfs[Number(inp.dataset.weight)].weight = Number(inp.value)||0; save(); updateAccNote(); render();
+  }));
+  area.querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click",()=>{
+    etfs.splice(Number(b.dataset.del),1); save(); render();
+  }));
+}
+
+let lastQtys = [];   // 화면에 실제 적용된 수량(기록 저장에 사용)
+
+function compute(){
+  const total = Number(document.getElementById("totalAmount").value)||0;
+  const sumW = etfs.reduce((a,e)=>a+Number(e.weight||0),0);
+  const rows = [];
+  let bought = 0, allocated = 0;
+  const missing = [];
+
+  etfs.forEach((e,i)=>{
+    const alloc = sumW>0 ? total * (Number(e.weight||0)/sumW) : 0;
+    allocated += alloc;
+    const p = Number(prices[e.code]||0);
+    if(!p) missing.push(e.code);
+    const ov = qtys[e.code];
+    const manual = ov != null;
+    let qty = manual ? Number(ov) : (p>0 ? Math.floor(alloc/p) : 0);
+    rows.push({i, e, p, alloc, qty, manual, extra:0});
+    bought += p>0 ? qty*p : 0;
+  });
+
+  // 남는 금액으로 살 수 있는 것 중 가장 비싼(=잔액에 가장 가까운) 종목을 한 주씩 반복 매수
+  let left = total - bought;
+  const used = [];
+  const topupOn = document.getElementById("topupChk") ? document.getElementById("topupChk").checked : true;
+  if(topupOn){
+    let guard = 0;
+    while(guard++ < 500){
+      let pick = null;
+      rows.forEach(r=>{
+        if(r.p>0 && r.p<=left && (!pick || r.p>pick.p)) pick = r;
+      });
+      if(!pick) break;
+      pick.qty += 1; pick.extra += 1; left -= pick.p;
+      const hit = used.find(u=>u.e===pick.e);
+      if(hit) hit.n += 1; else used.push({e: pick.e, n: 1, p: pick.p});
+    }
+    bought = total - left;
+  }
+
+  lastQtys = [];
+  rows.forEach(r=>{
+    const cost = r.p>0 ? r.qty*r.p : 0;
+    lastQtys[r.i] = r.qty;
+    const amtEl = document.getElementById("amt-"+r.i);
+    const qtyEl = document.querySelector(`input[data-qty="${r.i}"]`);
+    if(amtEl) amtEl.textContent = r.p>0 ? won(cost) : "-";
+    if(qtyEl){
+      if(qtyEl.value === "") qtyEl.placeholder = r.p>0 ? String(r.qty) : "-";
+    }
+  });
+
+  document.getElementById("sumLine").innerHTML =
+    `${won(bought)} <span style="color:var(--muted);font-weight:400">/ 잔액 ${won(left)}</span>`;
+
+  const basis = document.getElementById("basis");
+  if(missing.length){
+    basis.textContent = "단가가 없는 종목: " + missing.join(", ") + " — 단가를 직접 입력해 주세요.";
+  }else if(used.length){
+    const note = used.map(u=>u.e.name + " " + u.n + "주").join(", ");
+    basis.textContent = "남는 금액으로 " + note + "를 더 담았어요. 남은 잔액은 " + won(left) + "입니다.";
+  }else{
+    basis.textContent = "수량 칸을 비우면 배정 금액에 맞춰 자동 계산하고, 직접 넣으면 그 수량으로 금액과 잔액을 다시 계산합니다.";
+  }
+  return {total, bought, left, allocated};
+}
+
+function renderHist(){
+  const tb = document.getElementById("histBody");
+  tb.innerHTML = "";
+  if(!history.length){
+    document.getElementById("histFoot").textContent = ACCOUNT_LABEL[data.active] + " 기록이 없습니다. 기록은 이 브라우저에만 저장됩니다.";
+    return;
+  }
+  history.slice().sort((a,b)=> b.month.localeCompare(a.month)).forEach(h=>{
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${h.month}</td><td class="num">${won(h.total)}</td><td class="num">${won(h.bought)}</td><td class="num">${won(h.left)}</td>`;
+    tb.appendChild(tr);
+  });
+  document.getElementById("histFoot").textContent = ACCOUNT_LABEL[data.active] + " 기록 · 이 브라우저에만 저장됩니다.";
+}
+
+async function loadMarket(){
+  try{
+    const r = await fetch("prices.json", {cache:"no-store"});
+    if(!r.ok) throw new Error("no data");
+    market = await r.json();
+    const dEl = document.getElementById("priceDate");
+    if(!dEl.value) dEl.value = buyDateFor(0);
+    applyDate();
+    document.getElementById("err").textContent = "";
+  }catch(e){
+    document.getElementById("status").textContent = "";
+    document.getElementById("err").textContent = "종가 데이터를 불러오지 못했어요. 단가를 직접 입력해 주세요.";
+    render();
+  }
+}
+
+function buyDateFor(monthOffset){
+  const mv = document.getElementById("targetMonth").value;
+  let y, m;
+  if(mv){
+    y = Number(mv.slice(0,4)); m = Number(mv.slice(5,7));
+  }else{
+    const d = new Date();
+    d.setDate(1);
+    d.setMonth(d.getMonth() + (monthOffset||0));
+    y = d.getFullYear(); m = d.getMonth()+1;
+  }
+  let day = Number(document.getElementById("buyDay").value)||28;
+  const lastDay = new Date(y, m, 0).getDate();
+  if(day > lastDay) day = lastDay;
+  return y + "-" + String(m).padStart(2,"0") + "-" + String(day).padStart(2,"0");
+}
+
+function setBasisToBuyDay(){
+  const el = document.getElementById("priceDate");
+  const target = buyDateFor(0);
+  el.value = target;
+  if(market.days.length){
+    const last = market.days[market.days.length-1];
+    if(target > last) el.value = last;   // 아직 오지 않은 날짜면 최근 거래일
+  }
+  applyDate();
+}
+
+document.querySelectorAll(".tab").forEach(b=>{
+  b.addEventListener("click", ()=>switchAccount(b.dataset.acc));
+});
+document.getElementById("buyDay").addEventListener("change", setBasisToBuyDay);
+document.getElementById("buyDay").addEventListener("input", setBasisToBuyDay);
+document.getElementById("targetMonth").addEventListener("change", setBasisToBuyDay);
+document.getElementById("refreshBtn").addEventListener("click", applyDate);
+document.getElementById("calcBtn").addEventListener("click", compute);
+document.getElementById("totalAmount").addEventListener("input", compute);
+document.getElementById("topupChk").addEventListener("change", compute);
+document.getElementById("priceDate").addEventListener("change", applyDate);
+document.getElementById("saveBtn").addEventListener("click", ()=>{
+  const r = compute();
+  const month = monthKey();
+  history = history.filter(h=>h.month!==month);
+  history.push({month, total:r.total, bought:r.bought, left:r.left, account:data.active,
+    items: etfs.map((e,i)=>({name:e.name, code:e.code, price:prices[e.code]||0, qty:lastQtys[i]??null}))});
+  save();
+  renderHist();
+});
+document.getElementById("addBtn").addEventListener("click", ()=>{
+  etfs.push({name:"새 종목", code:"", weight:0}); save(); render();
+});
+document.getElementById("resetBtn").addEventListener("click", ()=>{
+  if(!confirm(ACCOUNT_LABEL[data.active] + " 종목 목록을 기본값으로 되돌릴까요?")) return;
+  etfs = DEFAULT_BY_ACCOUNT[data.active].map(x=>({...x}));
+  prices = {}; qtys = {};
+  save(); render();
+});
+
+(function init(){
+  loadState();
+  const d = new Date();
+  document.getElementById("targetMonth").value = d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
+  document.getElementById("priceDate").value = buyDateFor(0);
+  updateTabs();
+  render();
+  loadMarket();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PDF 문제집 — 모바일 미리보기(390×844)</title>
+<style>
+  html,body{margin:0;height:100%;background:#05070a;}
+  body{display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif;}
+  .frame{
+    width:390px;height:844px;border-radius:40px;overflow:hidden;
+    border:9px solid #1b212b;box-shadow:0 24px 60px rgba(0,0,0,.65);
+    background:#000;position:relative;flex:none;
+  }
+  .frame iframe{width:390px;height:844px;border:0;display:block;background:#0b0e13;}
+  .label{position:fixed;left:16px;top:14px;color:#54617a;font-size:12px;letter-spacing:.4px;}
+</style>
+</head>
+<body>
+  <div class="label">PDF 문제집 · Android 390×844</div>
+  <div class="frame"><iframe src="../index.html" title="PDF 문제집 모바일 미리보기"></iframe></div>
+  <script>
+    /* 항상 최신 배포본을 보여 주도록 캐시를 우회한다(미리보기 전용) */
+    const frame = document.querySelector('iframe');
+    frame.src = `../index.html?v=${Date.now()}`;
+  </script>
+</body>
+</html>
