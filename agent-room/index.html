@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>에이전트룸 · AI 협업 작업실</title>
+<meta name="description" content="여러 AI에게 역할을 맡겨 한 작업방에서 함께 일하게 하는 개인용 웹앱">
+<meta name="theme-color" content="#2563eb">
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="에이전트룸">
+<link rel="apple-touch-icon" href="./icons/icon-180.png">
+<link rel="icon" href="./icons/icon-192.png" sizes="192x192">
+<link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+
+<!-- ───────────── 로비 ───────────── -->
+<section id="view-lobby" class="view">
+  <header class="topbar">
+    <div class="topbar__title">
+      <h1>에이전트룸</h1>
+      <p class="topbar__sub">AI들과 한 방에서 함께 일해요</p>
+    </div>
+    <button id="btn-settings" class="icon-btn" type="button" aria-label="설정 열기">⚙</button>
+  </header>
+
+  <main class="page">
+    <div id="lobby-empty" class="empty" hidden>
+      <p class="empty__icon" aria-hidden="true">💬</p>
+      <h2>아직 작업방이 없어요</h2>
+      <p>방을 만들고 AI를 데려오면,<br>@이름으로 불러 일을 맡길 수 있어요.</p>
+    </div>
+
+    <ul id="room-list" class="room-list"></ul>
+
+    <p class="foot-note">데이터는 이 기기에만 저장됩니다. 폰을 바꾸거나 브라우저 데이터를 지우면 사라지니 주기적으로 백업하세요.</p>
+  </main>
+
+  <button id="btn-new-room" class="fab" type="button">＋ 새 작업방</button>
+</section>
+
+<!-- ───────────── 채팅방 ───────────── -->
+<section id="view-room" class="view" hidden>
+  <header class="topbar">
+    <button id="btn-back" class="icon-btn" type="button" aria-label="작업방 목록으로">←</button>
+    <div class="topbar__title">
+      <h1 id="room-title">작업방</h1>
+      <p class="topbar__sub" id="room-sub"></p>
+    </div>
+    <button id="btn-room-menu" class="icon-btn" type="button" aria-label="방 설정">⋯</button>
+  </header>
+
+  <div id="offline-bar" class="banner" hidden>오프라인 상태입니다 · AI 호출은 되지 않지만 프롬프트 복사는 됩니다</div>
+
+  <div id="messages" class="messages" aria-live="polite"></div>
+
+  <div class="composer">
+    <div id="chips" class="chips"></div>
+    <div class="composer__row">
+      <textarea id="composer-input" rows="1" placeholder="@기획 처럼 이름을 붙여 말해 보세요" aria-label="메시지 입력"></textarea>
+      <button id="btn-send" class="send-btn" type="button" aria-label="보내기">↑</button>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── 설정 ───────────── -->
+<section id="view-settings" class="view" hidden>
+  <header class="topbar">
+    <button id="btn-settings-back" class="icon-btn" type="button" aria-label="뒤로">←</button>
+    <div class="topbar__title">
+      <h1>설정</h1>
+      <p class="topbar__sub">AI 역할 · 연결 · 백업</p>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="card">
+      <h2>내 호칭</h2>
+      <p class="hint">AI에게 보낼 프롬프트에 이 이름이 들어갑니다.</p>
+      <div class="inline-form">
+        <input id="f-user-name" type="text" maxlength="20" placeholder="예: 상운">
+        <button id="btn-save-name" class="btn btn--ghost" type="button">저장</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card__head">
+        <h2>AI 역할</h2>
+        <button id="btn-add-agent" class="btn btn--ghost btn--small" type="button">＋ 추가</button>
+      </div>
+      <p class="hint">역할마다 이름과 지시문을 정해 두면, @이름으로 불러 쓸 수 있어요.</p>
+      <ul id="agent-list" class="agent-list"></ul>
+    </section>
+
+    <section class="card">
+      <h2>API 키 연결</h2>
+      <p class="notice">API 키와 대화 내용은 이 기기 브라우저에만 저장되며, AI 호출 시에만 해당 AI 서버로 전송됩니다.</p>
+      <p class="hint">키를 넣지 않아도 '프롬프트 복사' 방식으로 모든 AI를 쓸 수 있어요. 키를 넣으면 앱 안에서 바로 답을 받습니다.</p>
+      <div id="key-rows"></div>
+    </section>
+
+    <section class="card">
+      <h2>백업 · 복원</h2>
+      <p class="notice">데이터는 이 기기에만 저장됩니다. 폰을 바꾸거나 브라우저 데이터를 지우면 사라지니 주기적으로 백업하세요.</p>
+      <label class="check">
+        <input id="f-include-keys" type="checkbox">
+        <span>API 키도 함께 백업 (권장하지 않음)</span>
+      </label>
+      <div class="row-btns">
+        <button id="btn-export" class="btn" type="button">백업 내려받기</button>
+        <button id="btn-import" class="btn btn--ghost" type="button">백업 가져오기</button>
+      </div>
+      <p class="hint">파일 이름은 <code>agent-room-backup-YYYY-MM-DD.json</code> 입니다. API 키는 기본으로 빠지니, 백업 파일을 남에게 보내도 키가 새지 않습니다.</p>
+      <input id="import-file" type="file" accept="application/json,.json" hidden>
+    </section>
+
+    <section class="card">
+      <h2>이 앱은</h2>
+      <p class="hint">에이전트룸은 여러 AI에게 역할을 나눠 맡기고, 한 작업방에서 이어서 일하게 하는 개인용 앱입니다. 서버가 없어서 모든 기록은 이 브라우저에만 남고, AI를 부를 때만 그 AI 서버로 대화가 전송됩니다.</p>
+      <p class="version">버전 1.0 · <span id="storage-state">저장소 상태 확인 중</span></p>
+    </section>
+  </main>
+</section>
+
+<!-- ───────────── 시트: 새 작업방 ───────────── -->
+<div id="sheet-room" class="sheet" hidden>
+  <div class="sheet__panel" role="dialog" aria-modal="true" aria-labelledby="nr-heading">
+    <div class="sheet__head">
+      <h2 id="nr-heading">새 작업방</h2>
+      <button class="icon-btn" type="button" data-close="sheet-room" aria-label="닫기">✕</button>
+    </div>
+    <label class="field">
+      <span class="field__label">방 제목</span>
+      <input id="nr-title" type="text" maxlength="40" placeholder="예: 블로그 글 준비">
+    </label>
+    <p class="field__label">함께할 AI</p>
+    <div id="nr-agents" class="pick-list"></div>
+    <div class="sheet__actions">
+      <button id="nr-create" class="btn" type="button">만들기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ───────────── 시트: 방 설정 ───────────── -->
+<div id="sheet-room-settings" class="sheet" hidden>
+  <div class="sheet__panel" role="dialog" aria-modal="true" aria-labelledby="rs-heading">
+    <div class="sheet__head">
+      <h2 id="rs-heading">방 설정</h2>
+      <button class="icon-btn" type="button" data-close="sheet-room-settings" aria-label="닫기">✕</button>
+    </div>
+    <label class="field">
+      <span class="field__label">방 제목</span>
+      <input id="rs-title" type="text" maxlength="40">
+    </label>
+    <p class="field__label">함께할 AI</p>
+    <div id="rs-agents" class="pick-list"></div>
+    <div class="sheet__actions">
+      <button id="rs-save" class="btn" type="button">저장</button>
+      <button id="rs-delete" class="btn btn--danger btn--ghost" type="button">방 삭제</button>
+    </div>
+  </div>
+</div>
+
+<!-- ───────────── 시트: AI 역할 편집 ───────────── -->
+<div id="sheet-agent" class="sheet" hidden>
+  <div class="sheet__panel" role="dialog" aria-modal="true" aria-labelledby="ag-heading">
+    <div class="sheet__head">
+      <h2 id="ag-heading">AI 역할 추가</h2>
+      <button class="icon-btn" type="button" data-close="sheet-agent" aria-label="닫기">✕</button>
+    </div>
+    <label class="field">
+      <span class="field__label">이름 (@ 없이)</span>
+      <input id="ag-name" type="text" maxlength="12" placeholder="예: 기획">
+    </label>
+    <label class="field">
+      <span class="field__label">역할 지시문</span>
+      <textarea id="ag-instruction" rows="4" maxlength="600" placeholder="이 AI가 어떤 방식으로 답할지 적어 주세요."></textarea>
+    </label>
+    <label class="field">
+      <span class="field__label">연결 방식</span>
+      <select id="ag-connection">
+        <option value="prompt">프롬프트 복사 (키 불필요)</option>
+        <option value="gemini">Gemini API</option>
+        <option value="openai">OpenAI API</option>
+        <option value="claude">Claude API</option>
+      </select>
+    </label>
+    <p class="hint">API를 고르면 설정의 키를 써서 앱 안에서 바로 답을 받습니다. 키가 없으면 프롬프트 복사로 대신 동작해요.</p>
+    <div class="sheet__actions">
+      <button id="ag-save" class="btn" type="button">저장</button>
+      <button id="ag-delete" class="btn btn--danger btn--ghost" type="button">삭제</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden role="status"></div>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+</script>
+<script src="./js/app.js"></script>
+</body>
+</html>
