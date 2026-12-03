@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#0e1116" media="(prefers-color-scheme: dark)" />
+<meta name="description" content="응모 이벤트의 발표일을 한곳에 모아 관리하고, 발표일 알림과 캘린더 등록을 챙기는 개인용 앱" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="응모 관리" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="icons/icon-180.png" />
+<title>응모 이벤트 관리</title>
+<link rel="stylesheet" href="css/app.css" />
+</head>
+<body>
+
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-ticket" viewBox="0 0 24 24"><path d="M3.5 8.2V6.6A1.6 1.6 0 0 1 5.1 5h13.8a1.6 1.6 0 0 1 1.6 1.6v1.6a2.4 2.4 0 0 0 0 4.8v3.4a1.6 1.6 0 0 1-1.6 1.6H5.1a1.6 1.6 0 0 1-1.6-1.6v-3.4a2.4 2.4 0 0 0 0-4.8Z"/><path d="M13.4 8.6v1.7M13.4 12.9v1.7"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6.2 9.4a5.8 5.8 0 0 1 11.6 0c0 4 1.4 5.3 2.2 6.1H4c.8-.8 2.2-2.1 2.2-6.1Z"/><path d="M9.8 19.1a2.4 2.4 0 0 0 4.4 0"/></symbol>
+  <symbol id="i-bell-off" viewBox="0 0 24 24"><path d="M6.2 9.4a5.8 5.8 0 0 1 8.9-4.6M18.4 12.6c.2 1.6.8 2.5 1.6 2.9H9.6"/><path d="M9.8 19.1a2.4 2.4 0 0 0 4.4 0"/><path d="M4 4l16 16"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="5.5" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="18.5" r="1.6" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.4"/><path d="M3.5 9.6h17M8.3 3.2v3.6M15.7 3.2v3.6"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20l1.1-4.2L16.3 4.6a2 2 0 0 1 2.8 0l.3.3a2 2 0 0 1 0 2.8L8.2 18.9 4 20z"/><path d="M15.1 5.9l3 3"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 6.5h15M9.3 6.5V4.4h5.4v2.1M6.6 6.5l.9 13a1.6 1.6 0 0 0 1.6 1.5h5.8a1.6 1.6 0 0 0 1.6-1.5l.9-13"/><path d="M10.4 10.5v6.4M13.6 10.5v6.4"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.4" y="4.6" width="17.2" height="14.8" rx="2.2"/><circle cx="8.7" cy="9.9" r="1.7"/><path d="M4.4 17.3l4.9-4.3 3.6 3.1 3-2.6 3.7 3Z"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3.6v11.6"/><path d="M7.4 10.6 12 15.2l4.6-4.6"/><path d="M4.4 20.4h15.2"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 20.4V8.8"/><path d="M7.4 13.4 12 8.8l4.6 4.6"/><path d="M4.4 4.4h15.2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4.6 12.6l4.8 4.8 9.9-9.9"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.6 12 4l8 6.6V19a1.6 1.6 0 0 1-1.6 1.6H5.6A1.6 1.6 0 0 1 4 19v-8.4Z"/><path d="M9.6 20.6v-5.4h4.8v5.4"/></symbol>
+</svg>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ticket"/></svg></span>
+      <div class="brand-text">
+        <h1>응모 이벤트</h1>
+        <p>발표일 한눈에 챙기기</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button type="button" id="btn-notify" class="icon-btn" aria-pressed="false" aria-label="브라우저 알림 켜기">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bell-off" id="notify-use"/></svg>
+      </button>
+      <button type="button" id="btn-menu" class="icon-btn" aria-label="더보기 메뉴">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-more"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="summary" aria-label="요약">
+    <div class="stat">
+      <span class="stat-label">발표 대기</span>
+      <strong class="stat-value" id="stat-pending">0</strong>
+      <span class="stat-unit">건</span>
+    </div>
+    <div class="stat stat-wide">
+      <span class="stat-label">가장 가까운 발표</span>
+      <strong class="stat-value" id="stat-nearest">—</strong>
+      <span class="stat-note" id="stat-nearest-note"></span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">전체</span>
+      <strong class="stat-value" id="stat-total">0</strong>
+      <span class="stat-unit">건</span>
+    </div>
+  </section>
+
+  <div id="due-banner" class="banner" hidden>
+    <span class="banner-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-bell"/></svg></span>
+    <div class="banner-text">
+      <p class="banner-title" id="due-banner-title"></p>
+      <p class="banner-body" id="due-banner-body"></p>
+    </div>
+  </div>
+
+  <nav class="tabs" role="tablist" aria-label="목록 필터">
+    <button type="button" class="tab is-active" role="tab" aria-selected="true" data-filter="pending">
+      발표 대기 <span class="tab-count" id="cnt-pending">0</span>
+    </button>
+    <button type="button" class="tab" role="tab" aria-selected="false" data-filter="done">
+      발표 완료 <span class="tab-count" id="cnt-done">0</span>
+    </button>
+    <button type="button" class="tab" role="tab" aria-selected="false" data-filter="all">
+      전체 <span class="tab-count" id="cnt-all">0</span>
+    </button>
+  </nav>
+
+  <ul id="list" class="cards" aria-live="polite"></ul>
+
+  <div id="empty" class="empty" hidden>
+    <span class="empty-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ticket"/></svg></span>
+    <p class="empty-title" id="empty-title">아직 등록한 이벤트가 없어요</p>
+    <p class="empty-body" id="empty-body">아래 <b>+ 이벤트 추가</b>를 눌러 첫 응모를 기록해 보세요.</p>
+  </div>
+
+  <p class="foot-note">기록은 이 기기 브라우저 안(IndexedDB)에만 저장돼요.<br />폰을 바꾸거나 브라우저 데이터를 지우면 사라지니, 더보기 → <b>백업 내보내기</b>로 가끔 저장해 두세요.</p>
+</main>
+
+<button type="button" id="fab" class="fab">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-plus"/></svg>
+  <span>이벤트 추가</span>
+</button>
+
+<!-- 입력/수정 시트 -->
+<div id="sheet-backdrop" class="backdrop" hidden></div>
+<section id="sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" hidden>
+  <div class="sheet-grip" aria-hidden="true"></div>
+  <div class="sheet-head">
+    <h2 id="sheet-title">이벤트 추가</h2>
+    <button type="button" class="icon-btn" id="sheet-close" aria-label="닫기">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg>
+    </button>
+  </div>
+
+  <form id="event-form" class="sheet-body" novalidate>
+    <div class="photo-field">
+      <button type="button" class="photo-pick" id="photo-pick">
+        <img id="photo-preview" alt="" hidden />
+        <span class="photo-empty" id="photo-empty">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-image"/></svg>
+          <span>캡처 넣기</span>
+        </span>
+      </button>
+      <div class="photo-side">
+        <p class="photo-hint" id="photo-hint">캡처 사진은 자동으로 줄여서 저장해요.</p>
+        <button type="button" class="link-btn" id="photo-remove" hidden>사진 지우기</button>
+      </div>
+      <input type="file" id="photo-input" accept="image/*" hidden />
+    </div>
+
+    <label class="field">
+      <span class="field-label">이벤트명 <em class="req">필수</em></span>
+      <input type="text" id="f-name" name="name" autocomplete="off" placeholder="예: 신세계 겨울 감사제 응모" />
+      <span class="field-error" id="err-name" hidden>이벤트명을 입력해 주세요.</span>
+    </label>
+
+    <label class="field">
+      <span class="field-label">주요 상품</span>
+      <input type="text" id="f-prize" name="prize" autocomplete="off" placeholder="예: 상품권 10만원" />
+    </label>
+
+    <div class="field-row">
+      <label class="field">
+        <span class="field-label">시작일</span>
+        <input type="date" id="f-start" name="startDate" />
+      </label>
+      <label class="field">
+        <span class="field-label">종료일</span>
+        <input type="date" id="f-end" name="endDate" />
+      </label>
+    </div>
+
+    <label class="field">
+      <span class="field-label">발표일 <em class="req">필수</em></span>
+      <input type="date" id="f-announce" name="announceDate" />
+      <span class="field-error" id="err-announce" hidden>발표일을 선택해 주세요.</span>
+    </label>
+
+    <fieldset class="field">
+      <legend class="field-label">진행 상태</legend>
+      <div class="segmented" id="status-group">
+        <label><input type="radio" name="status" value="pending" checked /><span>발표 대기</span></label>
+        <label><input type="radio" name="status" value="won" /><span>당첨</span></label>
+        <label><input type="radio" name="status" value="lost" /><span>미당첨</span></label>
+      </div>
+    </fieldset>
+
+    <label class="field">
+      <span class="field-label">발표 내용 · 메모</span>
+      <textarea id="f-note" name="note" rows="3" placeholder="당첨자 발표 링크, 확인한 내용 등"></textarea>
+    </label>
+
+    <div class="sheet-error" id="form-error" hidden></div>
+
+    <div class="sheet-actions">
+      <button type="button" class="btn ghost" id="btn-cancel">취소</button>
+      <button type="submit" class="btn primary" id="btn-save">저장</button>
+    </div>
+    <p class="save-state" id="save-state" hidden>저장 중…</p>
+  </form>
+</section>
+
+<!-- 더보기 시트 -->
+<section id="menu-sheet" class="sheet sheet-small" role="dialog" aria-modal="true" aria-labelledby="menu-title" hidden>
+  <div class="sheet-grip" aria-hidden="true"></div>
+  <div class="sheet-head">
+    <h2 id="menu-title">더보기</h2>
+    <button type="button" class="icon-btn" id="menu-close" aria-label="닫기">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg>
+    </button>
+  </div>
+  <div class="sheet-body">
+    <button type="button" class="menu-item" id="menu-export">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-download"/></svg>
+      <span class="menu-item-text"><b>백업 내보내기</b><small>이벤트·사진을 JSON 파일 하나로 저장</small></span>
+    </button>
+    <button type="button" class="menu-item" id="menu-import">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-upload"/></svg>
+      <span class="menu-item-text"><b>백업 가져오기</b><small>폰을 바꾸거나 브라우저를 초기화했을 때</small></span>
+    </button>
+    <input type="file" id="backup-input" accept="application/json,.json" hidden />
+
+    <div class="menu-item static">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-home"/></svg>
+      <span class="menu-item-text"><b>홈 화면에 설치</b><small>크롬 오른쪽 위 ⋮ → '앱 설치' 또는 '홈 화면에 추가'</small></span>
+    </div>
+
+    <div class="menu-item static">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bell"/></svg>
+      <span class="menu-item-text"><b>브라우저 알림</b><small id="notify-desc">켜면 오늘·내일 발표 이벤트를 알려 드려요</small></span>
+      <span class="switch"><input type="checkbox" id="notify-switch" /><span class="switch-track" aria-hidden="true"></span></span>
+    </div>
+
+    <p class="menu-note" id="menu-note"></p>
+  </div>
+</section>
+
+<!-- 사진 확대 -->
+<div id="viewer" class="viewer" role="dialog" aria-modal="true" aria-label="캡처 사진 크게 보기" hidden>
+  <button type="button" class="viewer-close" id="viewer-close" aria-label="닫기">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg>
+  </button>
+  <img id="viewer-img" alt="" />
+  <p class="viewer-cap" id="viewer-cap"></p>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="js/db.js"></script>
+<script src="js/ics.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

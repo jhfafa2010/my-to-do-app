@@ -16,6 +16,11 @@
 ### SNAKE — 스네이크 게임
 - 방향키로 조작하는 간단한 스네이크 게임
 
+### event-tracker — 응모 이벤트 관리 (PWA)
+- 응모 이벤트의 발표일을 IndexedDB에 저장하고, 캡처 사진도 함께 보관합니다
+- 발표일 D-day 배지·필터·요약, `.ics` 캘린더 알림, 브라우저 알림 토글
+- 안드로이드 크롬에서 홈 화면에 설치해 쓸 수 있습니다: <https://jhfafa2010.github.io/my-to-do-app/event-tracker/>
+
 ## 실행 방법
 
 빌드나 서버 설정 없이 각 폴더의 `index.html`을 브라우저로 열면 됩니다.
@@ -32,6 +37,7 @@ Start-Process SNAKE\index.html
 TO-DO/         할 일 관리 앱 (index.html, main.js, style.css)
 FXCONVETER/    환율 변환 앱 (index.html, main.js, style.css)
 SNAKE/         스네이크 게임 (index.html, main.js, style.css)
+event-tracker/ 응모 이벤트 관리 PWA (index.html, css/, js/, sw.js, manifest)
 ```
 
 각 앱은 코드, 상태, 스타일을 공유하지 않는 완전히 독립된 프로젝트입니다.
