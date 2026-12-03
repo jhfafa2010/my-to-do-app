@@ -361,7 +361,7 @@
       card.appendChild(body);
 
       var acts = el('div', 'handoff__acts');
-      var copy = el('button', 'mini-btn', '프롬프트 복사');
+      var copy = el('button', 'mini-btn', '프롬프트 전체 복사');
       copy.type = 'button';
       copy.dataset.act = 'copy';
       acts.appendChild(copy);
@@ -575,6 +575,8 @@
       chain.waitingAgentId = null;
       stepChain();
     }
+    var composer = $('#composer-input');
+    if (composer) composer.focus();
   }
 
   function retryMessage(room, msgId) {

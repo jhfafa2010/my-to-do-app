@@ -1,6 +1,6 @@
 /* 에이전트룸 서비스워커 — 앱 파일을 모두 캐시해 오프라인에서도 열린다.
-   코드를 고칠 때마다 CACHE_VERSION 을 올린다. */
-const CACHE_VERSION = 'v1';
+   코드를 고칠 때마다 CACHE_VERSION 을 올린다. (v2: 문구·포커스 다듬기) */
+const CACHE_VERSION = 'v2';
 const CACHE_NAME = 'agent-room-' + CACHE_VERSION;
 const ASSETS = [
   './',
