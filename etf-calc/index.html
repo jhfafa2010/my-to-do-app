@@ -350,7 +350,7 @@ const DEFAULT_PENSION = [
   {name:"KODEX 미국배당커버드콜액티브", code:"441640", weight:15},
   {name:"ACE 미국빅테크TOP7 Plus",     code:"465580", weight:5},
   {name:"KODEX 한국부동산리츠인프라",   code:"476800", weight:5},
-  {name:"KODEX TDF2040액티브",         code:"433980", weight:5}
+  {name:"KODEX 미국10년국채선물",       code:"308620", weight:5}
 ];
 
 const DEFAULT_IRP = [
@@ -366,8 +366,12 @@ const ACCOUNT_ORDER = ["pension", "irp"];
 const MODES = ["monthly", "rebalance", "fear"];
 
 // 기본 비중·목표 비율 개정 차수. 저장된 값이 옛날 기본값이면 새 기본값으로 옮긴다.
-const DEFAULTS_V = 2;
+// v3: 연금저축 6번째 종목 KODEX TDF2040액티브(433980) → KODEX 미국10년국채선물(308620)
+const DEFAULTS_V = 3;
 const OLD_PENSION_WEIGHT = {379800:16.67, 379810:16.67, 433980:16.67, 441640:16.66, 465580:16.67, 476800:16.66};
+const TDF_CODE = "433980";            // IRP에서는 계속 TDF2040 15%로 유지
+const BOND_CODE = "308620";           // 연금저축 순수 채권 ETF(미국10년국채선물) 5%
+const BOND_NAME = "KODEX 미국10년국채선물";
 
 const LS_KEY = "monthly-etf-calc-v3";      // 두 계좌 통합 저장
 const LEGACY_KEY = "monthly-etf-calc-v2";  // 이전 버전(연금저축 단일)
@@ -479,7 +483,27 @@ function migrateDefaults(){
     p.targets = t;
   }
   if(num(p.addCash) === 800000) p.addCash = 700000;
+  swapPensionTdfToBond(p);          // v2 → v3
+  if(!p.etfs.some(e=>e.code === TDF_CODE)) delete p.targets[TDF_CODE];  // 옛 TDF 목표 비율 찌꺼기 정리
   data.v = DEFAULTS_V;
+  return true;
+}
+/* 연금저축 6번째 종목만 TDF2040(5%) → 미국10년국채선물(5%)로 바꾼다.
+   종목 자리·이름·비중이 기본값 그대로일 때만 손대고, 다른 종목의 보유 수량·평단가·기록은 건드리지 않는다. */
+function swapPensionTdfToBond(p){
+  if(!p || !Array.isArray(p.etfs)) return false;
+  const tdf = p.etfs.filter(e=>e.code === TDF_CODE)[0];
+  if(!tdf) return false;
+  const w = num(tdf.weight);
+  const t = p.targets[TDF_CODE] === undefined ? w : num(p.targets[TDF_CODE]);
+  // 사용자가 직접 고친 종목이면(비중·목표가 5%가 아니면) 그대로 둔다
+  if(Math.abs(w - 5) > 0.011 || Math.abs(t - 5) > 0.011) return false;
+  if(p.etfs.some(e=>e.code === BOND_CODE)) return false;   // 이미 들어 있으면 중복 추가하지 않는다
+  tdf.name = BOND_NAME;
+  tdf.code = BOND_CODE;
+  tdf.weight = 5;
+  delete p.targets[TDF_CODE];
+  p.targets[BOND_CODE] = 5;
   return true;
 }
 function normalizeAccount(a, kind){
