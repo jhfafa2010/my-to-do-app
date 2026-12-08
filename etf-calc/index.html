@@ -318,7 +318,7 @@
   <div class="card">
     <div class="row">
       <label>추가 매수 금액</label>
-      <input type="number" id="addCash" value="800000" step="10000" style="flex:1">
+      <input type="number" id="addCash" value="700000" step="10000" style="flex:1">
     </div>
     <div class="hint" id="tgtSum"></div>
     <div class="row" style="margin-top:12px">
@@ -345,12 +345,12 @@
 
 <script>
 const DEFAULT_PENSION = [
-  {name:"KODEX 미국S&P500",           code:"379800", weight:16.67},
-  {name:"KODEX 미국나스닥100",         code:"379810", weight:16.67},
-  {name:"KODEX TDF2040액티브",         code:"433980", weight:16.67},
-  {name:"KODEX 미국배당커버드콜액티브", code:"441640", weight:16.66},
-  {name:"ACE 미국빅테크TOP7 Plus",     code:"465580", weight:16.67},
-  {name:"KODEX 한국부동산리츠인프라",   code:"476800", weight:16.66}
+  {name:"KODEX 미국S&P500",           code:"379800", weight:50},
+  {name:"KODEX 미국나스닥100",         code:"379810", weight:20},
+  {name:"KODEX 미국배당커버드콜액티브", code:"441640", weight:15},
+  {name:"ACE 미국빅테크TOP7 Plus",     code:"465580", weight:5},
+  {name:"KODEX 한국부동산리츠인프라",   code:"476800", weight:5},
+  {name:"KODEX TDF2040액티브",         code:"433980", weight:5}
 ];
 
 const DEFAULT_IRP = [
@@ -364,6 +364,10 @@ const DEFAULT_BY_ACCOUNT = {pension: DEFAULT_PENSION, irp: DEFAULT_IRP};
 const ACCOUNT_LABEL = {pension:"연금저축", irp:"IRP"};
 const ACCOUNT_ORDER = ["pension", "irp"];
 const MODES = ["monthly", "rebalance", "fear"];
+
+// 기본 비중·목표 비율 개정 차수. 저장된 값이 옛날 기본값이면 새 기본값으로 옮긴다.
+const DEFAULTS_V = 2;
+const OLD_PENSION_WEIGHT = {379800:16.67, 379810:16.67, 433980:16.67, 441640:16.66, 465580:16.67, 476800:16.66};
 
 const LS_KEY = "monthly-etf-calc-v3";      // 두 계좌 통합 저장
 const LEGACY_KEY = "monthly-etf-calc-v2";  // 이전 버전(연금저축 단일)
@@ -432,8 +436,51 @@ function blankAccount(kind){
     prices: {}, qtys: {}, history: [],
     holdings: {},                 // code -> {qty, avg}
     targets: blankTargets(list),  // code -> 목표 비율(%)
-    addCash: 800000
+    addCash: 700000
   };
+}
+function weightMapOf(list){
+  const o = {};
+  (list || []).forEach(e=>{ if(e.code) o[e.code] = num(e.weight); });
+  return o;
+}
+/* 두 값 묶음이 같은지(키 개수까지) */
+function sameMap(obj, ref){
+  if(!obj || typeof obj !== "object") return false;
+  const keys = Object.keys(ref);
+  let n = 0;
+  Object.keys(obj).forEach(k=>{ if(num(obj[k]) > 0) n++; });
+  if(n !== keys.length) return false;
+  return keys.every(k=>Math.abs(num(obj[k]) - ref[k]) < 0.011);
+}
+/* 목표 비율이 비어 있으면(합계 0) 종목 비중으로 채운다 */
+function fillEmptyTargets(a){
+  if(!a || !Array.isArray(a.etfs)) return;
+  const s = a.etfs.reduce((x,e)=>x + num(a.targets[e.code]), 0);
+  if(s > 0.001) return;
+  a.etfs.forEach(e=>{ if(e.code) a.targets[e.code] = num(e.weight); });
+}
+/* 저장본의 기본값 이전. 사용자가 직접 고친 비율·비중은 건드리지 않는다. */
+function migrateDefaults(){
+  const p = data.accounts.pension;
+  if(!p) return false;
+  if(num(data.v) >= DEFAULTS_V){
+    fillEmptyTargets(p);
+    return false;
+  }
+  const tSum = p.etfs.reduce((s,e)=>s + num(p.targets[e.code]), 0);
+  const oldWeights = sameMap(weightMapOf(p.etfs), OLD_PENSION_WEIGHT);
+  const oldTargets = sameMap(p.targets, OLD_PENSION_WEIGHT);
+  if(oldWeights) p.etfs = DEFAULT_PENSION.map(x=>Object.assign({}, x));
+  if(oldTargets || tSum <= 0.001){
+    const t = {};
+    p.etfs.forEach(e=>{ if(e.code) t[e.code] = num(e.weight); });
+    Object.keys(p.targets).forEach(k=>{ if(t[k] === undefined) t[k] = num(p.targets[k]); });
+    p.targets = t;
+  }
+  if(num(p.addCash) === 800000) p.addCash = 700000;
+  data.v = DEFAULTS_V;
+  return true;
 }
 function normalizeAccount(a, kind){
   const d = blankAccount(kind);
@@ -472,6 +519,7 @@ function loadState(){
     data = {
       mode: MODES.indexOf(s.mode) >= 0 ? s.mode : "monthly",
       active: s.active === "irp" ? "irp" : "pension",
+      v: num(s.v),
       accounts: {
         pension: normalizeAccount(s.accounts.pension, "pension"),
         irp: normalizeAccount(s.accounts.irp, "irp")
@@ -495,6 +543,9 @@ function loadState(){
       const oldHist = JSON.parse(localStorage.getItem(LEGACY_HIST) || "[]");
       if(Array.isArray(oldHist)) data.accounts.pension.history = oldHist;
     }catch(e){}
+  }
+  if(migrateDefaults()){
+    try{ localStorage.setItem(LS_KEY, JSON.stringify(data)); }catch(e){}
   }
   mode = data.mode;
   bindActive();
@@ -563,7 +614,7 @@ function switchAccount(kind){
 function syncAddCashInput(){
   const a = data.accounts[data.active];
   const box = $("addCash");
-  if(box && !(box === document.activeElement)) box.value = String(a.addCash === undefined ? 800000 : a.addCash);
+  if(box && !(box === document.activeElement)) box.value = String(a.addCash === undefined ? 700000 : a.addCash);
 }
 
 function updateAccNote(){
