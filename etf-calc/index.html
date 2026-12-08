@@ -23,6 +23,9 @@
     background:#10131b;color:var(--text);border:1px solid var(--line);border-radius:9px;
     padding:9px 10px;font-size:15px;width:100%;font-family:inherit}
   input:focus,textarea:focus{outline:none;border-color:var(--accent)}
+  input[type=number]{-moz-appearance:textfield;appearance:textfield}
+  input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{
+    -webkit-appearance:none;margin:0}
   button{background:var(--accent);color:#12101c;border:0;border-radius:10px;
     padding:11px 14px;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer}
   button.ghost{background:transparent;color:var(--text);border:1px solid var(--line);font-weight:500}
@@ -95,15 +98,18 @@
   .up{color:#ff7b8a}
   .down{color:#5b9cff}
   .fgtable{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}
-  .fgtable th{font-size:11.5px;text-align:left;padding:4px 6px}
-  .fgtable td{padding:9px 6px;border-bottom:1px solid #1e2230;text-align:left;vertical-align:middle}
-  .fgtable .rng{width:70px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
-  .fgtable .lab{width:92px;font-weight:600}
-  .fgtable .act{text-align:right;color:var(--muted);font-size:12.5px}
-  .fgtable tr.on td{background:#212739;color:#fff}
-  .fgtable tr.on .lab{color:#cbb8ff}
-  .fgtable tr.on .act{color:#dfe5f2}
-  .fgtable tr:last-child td{border-bottom:0}
+  .fgrules{margin-top:8px;border:1px solid var(--line);border-radius:11px;overflow:hidden}
+  .fgrule{padding:9px 11px;border-bottom:1px solid #1e2230}
+  .fgrule:last-child{border-bottom:0}
+  .fgrule-top{display:flex;align-items:center;gap:8px;font-size:13.5px}
+  .fgrule-top .rng{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums;min-width:50px}
+  .fgrule-top b{font-weight:600}
+  .fgrule-top .now{margin-left:auto;font-size:11px;font-weight:700;color:#12101c;background:var(--accent);
+    border-radius:999px;padding:2px 8px;white-space:nowrap}
+  .fgrule-act{color:var(--muted);font-size:12.5px;margin-top:3px;padding-left:58px}
+  .fgrule.on{background:#212739}
+  .fgrule.on .fgrule-top b{color:#cbb8ff}
+  .fgrule.on .fgrule-act{color:#dfe5f2}
   .fgsum{margin:10px 0 0;padding-left:18px;font-size:13px;color:#cfd6e6}
   .fgsum li{margin:5px 0}
   .spark{display:flex;align-items:flex-end;gap:2px;height:58px;margin-top:10px}
@@ -166,9 +172,7 @@
     .tab{font-size:12.5px;padding:9px 4px}
     .tabs.sub .tab{font-size:12.5px;padding:7px 4px}
     .fgscore{font-size:40px}
-    .fgtable .lab{width:80px}
-    .fgtable .rng{width:62px}
-    .btns button{flex:1 1 100%}
+    .btns button{flex:1 1 46%}
   }
 </style>
 </head>
@@ -969,7 +973,7 @@ function renderHoldingList(){
       inp.inputMode = "numeric";
       inp.dataset[key] = String(i);
       inp.value = (value === 0 || value) ? String(value) : "";
-      inp.placeholder = opts && opts.ph ? opts.ph : "0";
+      inp.placeholder = opts && opts.ph ? opts.ph : "";
       if(opts && opts.step) inp.step = opts.step;
       lab.appendChild(inp);
       return {lab:lab, inp:inp};
@@ -1147,7 +1151,7 @@ function renderResult(rows, plan){
       row.appendChild(el("div","rsub","추가 매수 없음 · 현재 " + won(post)));
     }
     row.appendChild(el("div","rsub muted",
-      "비중 " + pct(plan.curTotal > 0 ? plan.cur[k]/plan.curTotal*100 : 0) + " → " + pct(postW) + " (목표 " + pctClean(r.target) + ")"));
+      (plan.curTotal > 0 ? ("비중 " + pct(plan.cur[k]/plan.curTotal*100) + " → ") : "비중 ") + pct(postW) + " (목표 " + pctClean(r.target) + ")"));
     box.appendChild(row);
   });
 
@@ -1219,35 +1223,24 @@ function renderFgBar(){
   }
 }
 
-function fearTableHtml(current){
-  const table = document.createElement("table");
-  table.className = "fgtable";
-  const thead = document.createElement("thead");
-  const hr = document.createElement("tr");
-  ["구간","상태","대응"].forEach((t,i)=>{
-    const th = document.createElement("th");
-    th.textContent = t;
-    if(i === 1) th.className = "lab";
-    hr.appendChild(th);
-  });
-  thead.appendChild(hr);
-  table.appendChild(thead);
-  const tb = document.createElement("tbody");
+function fearRules(current){
+  const wrap = el("div","fgrules");
   const rows = [
-    {rng:"0~25", lab:"극단적 공포", act:"기본 비중보다 높여서 매수", on: current === "buy"},
-    {rng:"26~74", lab:"중립", act:"기본 비중 유지", on: current === "neutral"},
-    {rng:"75~100", lab:"극단적 탐욕", act:"기본 비중보다 낮춰서 매수", on: current === "sell"}
+    {rng:"0~25", lab:"극단적 공포", act:"기본 비중보다 높여서 매수", id:"buy"},
+    {rng:"26~74", lab:"중립", act:"기본 비중 유지", id:"neutral"},
+    {rng:"75~100", lab:"극단적 탐욕", act:"기본 비중보다 낮춰서 매수", id:"sell"}
   ];
   rows.forEach(r=>{
-    const tr = document.createElement("tr");
-    if(r.on) tr.className = "on";
-    tr.appendChild(el("td","rng", r.rng));
-    tr.appendChild(el("td","lab", r.lab));
-    tr.appendChild(el("td","act", r.act));
-    tb.appendChild(tr);
+    const row = el("div", "fgrule" + (current === r.id ? " on" : ""));
+    const top = el("div","fgrule-top");
+    top.appendChild(el("span","rng", r.rng));
+    top.appendChild(el("b","", r.lab));
+    if(current === r.id) top.appendChild(el("span","now","지금"));
+    row.appendChild(top);
+    row.appendChild(el("div","fgrule-act", r.act));
+    wrap.appendChild(row);
   });
-  table.appendChild(tb);
-  return table;
+  return wrap;
 }
 
 function summaryList(){
@@ -1322,11 +1315,8 @@ function renderFear(){
   // 2) 기준표 + 요약
   const c2 = el("div","card");
   c2.appendChild(el("b","", "지수 구간별 대응"));
-  const tw = el("div","");
-  tw.style.marginTop = "8px";
-  tw.appendChild(fearTableHtml(b ? b.id : null));
-  c2.appendChild(tw);
-  c2.appendChild(el("div","hint","현재 구간은 색으로 표시했습니다."));
+  c2.appendChild(fearRules(b ? b.id : null));
+  c2.appendChild(el("div","hint", "지금 구간을 밝게 표시했습니다."));
   c2.appendChild(el("b","", "요약"));
   c2.appendChild(summaryList());
   box.appendChild(c2);
