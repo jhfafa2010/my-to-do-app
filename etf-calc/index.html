@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ETF 적립 계산기</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#0f1117">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ETF 적립">
+<link rel="apple-touch-icon" href="./icons/icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
 <style>
   :root{
     --bg:#0f1117; --card:#181b24; --line:#262a36; --text:#e9ecf3;
@@ -157,6 +165,35 @@
   .imgpreview{display:block;width:100%;border-radius:10px;margin-top:10px;border:1px solid var(--line)}
   .src{color:var(--muted);font-size:12px}
   .src a{color:#a99bff}
+  /* 기록 카드 · 수정 · 삭제 */
+  #histBody{margin-top:8px}
+  .rec{background:#141824;border:1px solid var(--line);border-radius:12px;padding:11px;margin-top:9px}
+  .rec-top{display:flex;align-items:center;gap:8px}
+  .rec-top b{font-size:14.5px;font-variant-numeric:tabular-nums}
+  .rec-btns{margin-left:auto;display:flex;gap:6px;flex:none}
+  .rec-btns button{padding:6px 11px;font-size:12.5px;border-radius:8px;line-height:1.2;font-weight:600}
+  .rec-btns button.delete{color:#ff9fb0;border-color:#3d2630}
+  .rec-stats{display:flex;flex-wrap:wrap;gap:3px 12px;margin-top:6px;font-size:12.5px;color:var(--muted);
+    font-variant-numeric:tabular-nums}
+  .rec-stats b{color:var(--text);font-weight:600}
+  .rec-items{margin-top:4px;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rec-memo{margin-top:6px;font-size:12.5px;color:#cfd6e6;background:#10131b;border-radius:8px;
+    padding:6px 8px;word-break:break-word}
+  .rec-edit .etitle{display:block;font-size:13.5px;margin-bottom:8px}
+  .rec-edit .ehead{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .rec-edit .ehead+.ehead{margin-top:8px}
+  .rec-edit label.efld{display:block;min-width:0}
+  .rec-edit label.efld>span{display:block;color:var(--muted);font-size:11.5px;margin-bottom:3px}
+  .rec-edit .efld input{width:100%;padding:8px 9px;font-size:14px;text-align:right}
+  .rec-edit .efld input[type=month]{text-align:left}
+  .eitem{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:9px 0;border-bottom:1px solid #1e2230}
+  .eitem:last-child{border-bottom:0}
+  .eitem .ename{grid-column:1 / -1;display:flex;align-items:baseline;gap:8px;font-size:12.5px;line-height:1.3}
+  .eitem .ename>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .eitem .ename .eamt{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .esum{margin-top:8px;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .rec-edit .ebtns{display:flex;gap:8px;margin-top:10px}
+  .rec-edit .ebtns button{flex:1;padding:9px;font-size:13.5px}
   /* 좁은 화면(스마트폰)에서 단가 5자리가 잘리지 않도록 */
   @media (max-width:430px){
     body{padding:12px 10px 48px}
@@ -259,14 +296,14 @@
   </div>
 
   <div class="card">
-    <div class="row" style="justify-content:space-between">
+    <div class="row" style="justify-content:space-between;gap:8px">
       <b style="font-size:14px" id="histTitle">이번 달 기록</b>
-      <button class="ghost" id="saveBtn" style="padding:8px 12px;font-size:13px">기록 저장</button>
+      <div class="row" style="gap:6px;flex:none">
+        <button class="ghost" id="histClearBtn" style="padding:8px 10px;font-size:12.5px" hidden>전체 삭제</button>
+        <button class="ghost" id="saveBtn" style="padding:8px 12px;font-size:13px">기록 저장</button>
+      </div>
     </div>
-    <table style="margin-top:10px">
-      <thead><tr><th>월</th><th>총액</th><th>매수금액</th><th>잔액</th></tr></thead>
-      <tbody id="histBody"></tbody>
-    </table>
+    <div id="histBody"></div>
     <div class="foot" id="histFoot"></div>
   </div>
 
@@ -628,6 +665,7 @@ function switchAccount(kind){
   data.active = kind;
   bindActive();
   save();
+  editingRec = null;
   $("status").textContent = "";
   syncAddCashInput();
   updateTabs();
@@ -878,22 +916,256 @@ function compute(){
   return {total:total, bought:bought, left:left};
 }
 
+/* ---------- 기록 목록 · 수정 · 삭제 ---------- */
+let editingRec = null;      // 지금 수정 중인 기록 객체
+
+function recItemsText(h){
+  const items = Array.isArray(h.items) ? h.items : [];
+  if(!items.length) return "";
+  return items.map(it=> shortName(it.name || it.code || "종목") + " " + num(it.qty).toLocaleString("ko-KR") + "주").join(" · ");
+}
+
 function renderHist(){
-  const tb = $("histBody");
-  tb.textContent = "";
+  const box = $("histBody");
+  if(!box) return;
+  box.textContent = "";
+  const clearBtn = $("histClearBtn");
+  if(clearBtn) clearBtn.hidden = !history.length;
   if(!history.length){
-    $("histFoot").textContent = ACCOUNT_LABEL[data.active] + " 기록이 없습니다. 기록은 이 브라우저에만 저장됩니다.";
+    $("histFoot").textContent = ACCOUNT_LABEL[data.active] + " 기록이 없습니다. ‘기록 저장’을 누르면 위 계산이 이번 달 기록으로 남습니다. 기록은 이 브라우저에만 저장됩니다.";
     return;
   }
   history.slice().sort((a,b)=> String(b.month).localeCompare(String(a.month))).forEach(h=>{
-    const tr = document.createElement("tr");
-    tr.appendChild(el("td","", h.month));
-    const t1 = el("td","num", won(h.total)); tr.appendChild(t1);
-    const t2 = el("td","num", won(h.bought)); tr.appendChild(t2);
-    const t3 = el("td","num", won(h.left)); tr.appendChild(t3);
-    tb.appendChild(tr);
+    const card = el("div","rec");
+    card.appendChild(editingRec === h ? recEditor(h) : recView(h));
+    box.appendChild(card);
   });
-  $("histFoot").textContent = ACCOUNT_LABEL[data.active] + " 기록 · 이 브라우저에만 저장됩니다.";
+  $("histFoot").textContent = ACCOUNT_LABEL[data.active] + " 기록 " + history.length + "건 · 이 브라우저에만 저장됩니다.";
+}
+
+/* 기록 한 건 보기(수정·삭제 버튼 포함) */
+function recView(h){
+  const wrap = el("div");
+  const top = el("div","rec-top");
+  top.appendChild(el("b","", String(h.month || "(날짜 없음)")));
+  const btns = el("div","rec-btns");
+  const editBtn = el("button","ghost","수정");
+  editBtn.type = "button";
+  editBtn.addEventListener("click", ()=>{ editingRec = h; renderHist(); });
+  const delBtn = el("button","ghost delete","삭제");
+  delBtn.type = "button";
+  delBtn.addEventListener("click", ()=>deleteRecord(h));
+  btns.appendChild(editBtn); btns.appendChild(delBtn);
+  top.appendChild(btns);
+  wrap.appendChild(top);
+
+  const stats = el("div","rec-stats");
+  const mk = (label, value)=>{ const s = el("span"); s.appendChild(document.createTextNode(label + " ")); s.appendChild(el("b","", value)); return s; };
+  stats.appendChild(mk("총액", won(h.total)));
+  stats.appendChild(mk("매수", won(h.bought)));
+  stats.appendChild(mk("잔액", won(h.left)));
+  wrap.appendChild(stats);
+
+  const itemsTxt = recItemsText(h);
+  if(itemsTxt) wrap.appendChild(el("div","rec-items", itemsTxt));
+  if(h.memo) wrap.appendChild(el("div","rec-memo", String(h.memo)));
+  return wrap;
+}
+
+/* 기록 한 건 수정 화면 */
+function recEditor(h){
+  const hasItems = Array.isArray(h.items) && h.items.length > 0;
+  const draft = {
+    items: hasItems ? h.items.map(it=>({
+      name:String(it.name || ""), code:String(it.code || ""),
+      qty:num(it.qty), price:num(it.price)
+    })) : null
+  };
+  const box = el("div","rec-edit");
+  box.appendChild(el("b","etitle", "기록 수정"));
+
+  const head = el("div","ehead");
+  const mWrap = el("label","efld");
+  mWrap.appendChild(el("span","", "매수 월"));
+  const mIn = document.createElement("input");
+  mIn.type = "month";
+  mIn.value = String(h.month || "");
+  mWrap.appendChild(mIn);
+  head.appendChild(mWrap);
+  const tWrap = el("label","efld");
+  tWrap.appendChild(el("span","", "매월 총액"));
+  const tIn = document.createElement("input");
+  tIn.type = "number"; tIn.inputMode = "numeric"; tIn.step = "10000";
+  tIn.value = num(h.total) ? String(num(h.total)) : "";
+  tWrap.appendChild(tIn);
+  head.appendChild(tWrap);
+  box.appendChild(head);
+
+  let boughtIn = null, leftIn = null;
+  const sumLine = el("div","esum");
+  const errLine = el("div","err");
+
+  if(draft.items){
+    const itemsBox = el("div");
+    const qtyInputs = [], priceInputs = [], amtNodes = draft.items.map(()=>el("span","eamt","-"));
+    draft.items.forEach((it,i)=>{
+      const row = el("div","eitem");
+      const nm = el("div","ename");
+      nm.appendChild(el("span","", shortName(it.name || it.code || "종목")));
+      nm.appendChild(amtNodes[i]);
+      row.appendChild(nm);
+
+      const qF = el("label","efld");
+      qF.appendChild(el("span","", "수량"));
+      const qIn = document.createElement("input");
+      qIn.type = "number"; qIn.inputMode = "numeric"; qIn.value = String(it.qty || "");
+      qF.appendChild(qIn);
+      row.appendChild(qF);
+
+      const pF = el("label","efld");
+      pF.appendChild(el("span","", "단가"));
+      const pIn = document.createElement("input");
+      pIn.type = "number"; pIn.inputMode = "numeric"; pIn.value = String(it.price || "");
+      pF.appendChild(pIn);
+      row.appendChild(pF);
+
+      qtyInputs.push(qIn); priceInputs.push(pIn);
+      itemsBox.appendChild(row);
+    });
+    box.appendChild(itemsBox);
+
+    const refresh = ()=>{
+      let bought = 0;
+      draft.items.forEach((it,i)=>{
+        it.qty = num(qtyInputs[i].value);
+        it.price = num(priceInputs[i].value);
+        const a = it.qty * it.price;
+        bought += a;
+        amtNodes[i].textContent = it.price > 0 ? won(a) : "-";
+      });
+      const total = num(tIn.value);
+      const left = total - bought;
+      sumLine.textContent = "매수 " + won(bought) + " · 잔액 " + won(left);
+      sumLine.style.color = left < 0 ? "var(--warn)" : "var(--muted)";
+      return {bought:bought, total:total, left:left};
+    };
+    box.appendChild(sumLine);
+    qtyInputs.forEach(inp=>inp.addEventListener("input", refresh));
+    priceInputs.forEach(inp=>inp.addEventListener("input", refresh));
+    tIn.addEventListener("input", refresh);
+    refresh();
+
+    box.appendChild(errLine);
+
+    const ebtns = el("div","ebtns");
+    const ok = el("button","", "저장");
+    ok.type = "button";
+    ok.addEventListener("click", ()=>{
+      const month = String(mIn.value || "").trim();
+      if(!/^\d{4}-\d{2}$/.test(month)){ errLine.textContent = "매수 월을 골라 주세요."; return; }
+      if(history.some(x=> x !== h && String(x.month) === month)){
+        errLine.textContent = month + " 기록이 이미 있어요. 다른 달로 바꿔 주세요.";
+        return;
+      }
+      const r = refresh();
+      h.month = month;
+      h.total = r.total;
+      h.bought = r.bought;
+      h.left = r.left;
+      h.items = draft.items;
+      applyMemo(h, memoIn.value);
+      editingRec = null;
+      save(); renderHist();
+      $("status").textContent = month + " 기록을 고쳤어요.";
+    });
+    const cancel = el("button","ghost", "취소");
+    cancel.type = "button";
+    cancel.addEventListener("click", ()=>{ editingRec = null; renderHist(); });
+    ebtns.appendChild(ok); ebtns.appendChild(cancel);
+    box.appendChild(ebtns);
+  }else{
+    // 예전 기록처럼 종목 내역이 없으면 금액만 직접 고친다
+    const head2 = el("div","ehead");
+    const bWrap = el("label","efld");
+    bWrap.appendChild(el("span","", "매수금액"));
+    boughtIn = document.createElement("input");
+    boughtIn.type = "number"; boughtIn.inputMode = "numeric"; boughtIn.value = String(num(h.bought));
+    bWrap.appendChild(boughtIn);
+    head2.appendChild(bWrap);
+    const lWrap = el("label","efld");
+    lWrap.appendChild(el("span","", "잔액"));
+    leftIn = document.createElement("input");
+    leftIn.type = "number"; leftIn.inputMode = "numeric"; leftIn.value = String(num(h.left));
+    lWrap.appendChild(leftIn);
+    head2.appendChild(lWrap);
+    box.appendChild(head2);
+    const note = el("div","esum", "종목별 내역이 없는 기록이에요. 금액만 고칠 수 있습니다.");
+    box.appendChild(note);
+    box.appendChild(errLine);
+
+    const ebtns = el("div","ebtns");
+    const ok = el("button","", "저장");
+    ok.type = "button";
+    ok.addEventListener("click", ()=>{
+      const month = String(mIn.value || "").trim();
+      if(!/^\d{4}-\d{2}$/.test(month)){ errLine.textContent = "매수 월을 골라 주세요."; return; }
+      if(history.some(x=> x !== h && String(x.month) === month)){
+        errLine.textContent = month + " 기록이 이미 있어요. 다른 달로 바꿔 주세요.";
+        return;
+      }
+      h.month = month;
+      h.total = num(tIn.value);
+      h.bought = num(boughtIn.value);
+      h.left = num(leftIn.value);
+      applyMemo(h, memoIn.value);
+      editingRec = null;
+      save(); renderHist();
+      $("status").textContent = month + " 기록을 고쳤어요.";
+    });
+    const cancel = el("button","ghost", "취소");
+    cancel.type = "button";
+    cancel.addEventListener("click", ()=>{ editingRec = null; renderHist(); });
+    ebtns.appendChild(ok); ebtns.appendChild(cancel);
+    box.appendChild(ebtns);
+  }
+
+  const memoWrap = el("label","efld memo");
+  memoWrap.appendChild(el("span","", "메모 (선택)"));
+  const memoIn = document.createElement("input");
+  memoIn.type = "text";
+  memoIn.value = h.memo ? String(h.memo) : "";
+  memoIn.placeholder = "예: 공포 구간이라 비중 확대";
+  memoIn.style.textAlign = "left";
+  memoWrap.appendChild(memoIn);
+  // 저장·취소 버튼 앞에 메모를 둔다
+  box.insertBefore(memoWrap, box.lastChild);
+  return box;
+}
+
+function applyMemo(h, value){
+  const memo = String(value || "").trim();
+  if(memo) h.memo = memo; else delete h.memo;
+}
+
+function deleteRecord(h){
+  const label = String(h.month || "이 기록") + " 기록(매수 " + won(h.bought) + ")";
+  if(!confirm(label + "을 삭제할까요? 되돌릴 수 없어요.")) return;
+  const i = history.indexOf(h);
+  if(i < 0){ editingRec = null; renderHist(); return; }
+  history.splice(i,1);
+  if(editingRec === h) editingRec = null;
+  save(); renderHist();
+  $("status").textContent = h.month + " 기록을 삭제했어요.";
+}
+
+function clearHistory(){
+  if(!history.length) return;
+  if(!confirm(ACCOUNT_LABEL[data.active] + " 기록 " + history.length + "건을 모두 삭제할까요? 되돌릴 수 없어요.")) return;
+  const n = history.length;
+  history = [];
+  editingRec = null;
+  save(); renderHist();
+  $("status").textContent = "기록 " + n + "건을 모두 삭제했어요.";
 }
 
 function updateRowLabels(){
@@ -1602,12 +1874,18 @@ function initApp(){
   $("saveBtn").addEventListener("click", ()=>{
     const r = compute();
     const month = monthKey();
+    const prev = history.filter(h=>h.month === month)[0];
+    if(prev && !confirm(month + " 기록이 이미 있어요. 지금 계산한 값으로 바꿀까요?")) return;
     history = history.filter(h=>h.month !== month);
     history.push({month:month, total:r.total, bought:r.bought, left:r.left, account:data.active,
+      memo: prev && prev.memo ? prev.memo : undefined,
       items: etfs.map((e,i)=>({name:e.name, code:e.code, price:num(prices[e.code]), qty:lastQtys[i]}))});
+    editingRec = null;
     save();
     renderHist();
+    $("status").textContent = month + " 기록을 저장했어요.";
   });
+  $("histClearBtn").addEventListener("click", clearHistory);
   $("addBtn").addEventListener("click", ()=>{
     etfs.push({name:"새 종목", code:"", weight:0});
     save(); render(); renderRebalance();
@@ -1677,6 +1955,15 @@ function initApp(){
 
 if(typeof document !== "undefined" && document.getElementById && document.getElementById("modeTabs")){
   initApp();
+}
+
+/* ---------- PWA ----------
+   파일로 열었을 때(file://)는 서비스 워커를 등록하지 않는다. */
+if(typeof location !== "undefined" && location.protocol.startsWith("http") &&
+   typeof navigator !== "undefined" && "serviceWorker" in navigator){
+  window.addEventListener("load", ()=>{
+    navigator.serviceWorker.register("./sw.js").catch(()=>{});
+  });
 }
 </script>
 </body>
