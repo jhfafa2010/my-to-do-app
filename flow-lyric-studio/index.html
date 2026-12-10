@@ -1,0 +1,1966 @@
+<!DOCTYPE html>
+<html lang="ko" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0B0D12" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="플로우 작사실" />
+  <meta name="description" content="주제 → 가사 → 사운드 → Google Flow Music 프롬프트 제작 스튜디오 PWA" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <title>플로우 작사실 — Flow Lyric & Music Studio</title>
+
+  <!-- Pretendard Webfont -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'Apple SD Gothic Neo', 'Malgun Gothic', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+          },
+          colors: {
+            obsidian: '#0B0D12',
+            surface: '#131722',
+            surfaceHover: '#1A2030',
+            borderDark: '#1E2433',
+            accentViolet: '#7C3AED',
+            accentCyan: '#06B6D4',
+          },
+          boxShadow: {
+            glow: '0 0 24px -4px rgba(124, 58, 237, 0.45)',
+            cyanGlow: '0 0 18px -4px rgba(6, 182, 212, 0.45)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root { color-scheme: dark; }
+    html, body {
+      background-color: #0B0D12;
+      color: #F3F4F6;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0B0D12; }
+    ::-webkit-scrollbar-thumb { background: #262E42; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3B4766; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Custom Range Slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #7C3AED 0%, #06B6D4 100%);
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 18px;
+      width: 18px;
+      border-radius: 9999px;
+      background: #FFFFFF;
+      border: 3px solid #7C3AED;
+      margin-top: -6px;
+      box-shadow: 0 0 12px rgba(124, 58, 237, 0.75);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+
+    /* Gradient Utilities */
+    .text-gradient {
+      background: linear-gradient(135deg, #A78BFA 0%, #22D3EE 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .btn-gradient {
+      background: linear-gradient(135deg, #7C3AED 0%, #06B6D4 100%);
+      transition: all 0.2s ease;
+    }
+    .btn-gradient:hover {
+      filter: brightness(1.1);
+      box-shadow: 0 0 22px -4px rgba(124, 58, 237, 0.55);
+      transform: translateY(-1px);
+    }
+    .btn-gradient:active { transform: translateY(0); }
+
+    @keyframes fusionPulse {
+      0%, 100% { box-shadow: 0 0 10px rgba(6, 182, 212, 0.45); }
+      50% { box-shadow: 0 0 18px rgba(124, 58, 237, 0.8); }
+    }
+    .fusion-badge { animation: fusionPulse 2.2s infinite ease-in-out; }
+
+    @keyframes slideUpFade {
+      from { opacity: 0; transform: translate(-50%, 14px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .toast-enter { animation: slideUpFade 0.22s ease forwards; }
+  </style>
+</head>
+<body class="min-h-screen bg-obsidian text-gray-100 pb-24 lg:pb-12 selection:bg-accentViolet/40 selection:text-white">
+
+  <!-- ==================== STICKY HEADER ==================== -->
+  <header class="sticky top-0 z-40 border-b border-borderDark bg-obsidian/90 backdrop-blur-xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-accentViolet to-accentCyan p-0.5 shadow-glow flex-shrink-0">
+          <div class="w-full h-full rounded-[10px] bg-obsidian flex items-center justify-center">
+            <svg class="w-6 h-6" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="logoGrad" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#A78BFA"/>
+                  <stop offset="1" stop-color="#22D3EE"/>
+                </linearGradient>
+              </defs>
+              <path d="M6 19V13M11 24V8M16 27V5M21 22V10M26 18V14" stroke="url(#logoGrad)" stroke-width="2.8" stroke-linecap="round"/>
+            </svg>
+          </div>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white truncate">플로우 작사실</h1>
+            <span class="hidden sm:inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-accentViolet/20 text-violet-300 border border-accentViolet/30">PWA</span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-gray-400 truncate">주제 → 가사 → 사운드 → Google Flow Music 프롬프트</p>
+        </div>
+      </div>
+
+      <!-- Header Actions -->
+      <div class="flex items-center gap-2 flex-shrink-0">
+        <button onclick="openApiModal()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface hover:bg-surfaceHover border border-borderDark text-xs sm:text-sm font-medium text-gray-200 transition-colors" title="Gemini API 키 설정">
+          <span id="apiStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span>API 키</span>
+        </button>
+        <button id="pwaInstallBtn" onclick="handlePwaInstallClick()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl btn-gradient text-white text-xs sm:text-sm font-bold shadow-glow">
+          <span id="pwaInstallIcon">📲</span>
+          <span id="pwaInstallBtnText">앱 설치</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN 2-COLUMN WORKSPACE ==================== -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 pt-5 sm:pt-7">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- ==================== LEFT COLUMN: STUDIO EDITOR ==================== -->
+      <div class="lg:col-span-7 space-y-6">
+
+        <!-- 빠른 시작 프리셋 (6 Quick-Start Presets) -->
+        <section class="bg-surface border border-borderDark rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-3.5">
+            <div class="flex items-center gap-2">
+              <span class="text-sm">⚡</span>
+              <h2 class="text-sm sm:text-base font-bold text-white">빠른 시작 프리셋</h2>
+            </div>
+            <button onclick="resetAll()" class="text-xs text-gray-400 hover:text-rose-400 transition-colors px-2.5 py-1 rounded-lg hover:bg-rose-500/10">
+              ↺ 초기화
+            </button>
+          </div>
+          <div id="presetGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            <!-- Rendered by JS -->
+          </div>
+        </section>
+
+        <!-- Step 1: 주제 및 스토리 -->
+        <section class="bg-surface border border-borderDark rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-accentViolet/20 text-violet-300 flex items-center justify-center text-xs font-bold">1</span>
+            <h2 class="text-sm sm:text-base font-bold text-white">Step 1 — 주제 및 스토리</h2>
+          </div>
+
+          <div>
+            <label for="topicInput" class="block text-xs font-semibold text-gray-300 mb-1.5">노래 주제</label>
+            <input id="topicInput" type="text" placeholder="한 단어나 짧은 문장 (예: 새벽 2시 한강 드라이브, 528Hz 깊은 휴식)"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-borderDark text-sm text-white placeholder-gray-500 focus:outline-none focus:border-accentViolet transition-colors" />
+          </div>
+
+          <div>
+            <label for="keywordsInput" class="block text-xs font-semibold text-gray-300 mb-1.5">
+              키워드 <span class="text-gray-500 font-normal">· 쉼표로 구분, 가사에 녹여 넣습니다</span>
+            </label>
+            <input id="keywordsInput" type="text" placeholder="예: 네온사인, 별빛, 심장박동, 여름밤"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-borderDark text-sm text-white placeholder-gray-500 focus:outline-none focus:border-accentViolet transition-colors" />
+            <div id="quickKeywordsContainer" class="flex flex-wrap gap-1.5 mt-2"></div>
+          </div>
+
+          <div>
+            <label for="storyInput" class="block text-xs font-semibold text-gray-300 mb-1.5">
+              이야기 한 줄 <span class="text-gray-500 font-normal">(선택)</span>
+            </label>
+            <textarea id="storyInput" rows="2" placeholder="이 노래에 담고 싶은 상황이나 감정선을 한 줄로 적어보세요."
+              class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-borderDark text-sm text-white placeholder-gray-500 focus:outline-none focus:border-accentViolet transition-colors resize-none"></textarea>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-gray-300 mb-2">가사를 누가 쓸까요?</label>
+            <div id="lyricModeContainer" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+          </div>
+        </section>
+
+        <!-- Step 2: 사운드 & 편성 -->
+        <section class="bg-surface border border-borderDark rounded-2xl p-4 sm:p-5 space-y-5">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-accentCyan/20 text-cyan-300 flex items-center justify-center text-xs font-bold">2</span>
+            <h2 class="text-sm sm:text-base font-bold text-white">Step 2 — 사운드 & 편성</h2>
+          </div>
+
+          <!-- 장르 (최대 2개) -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <div class="flex items-center gap-2">
+                <label class="text-xs font-semibold text-gray-300">장르</label>
+                <span class="text-[11px] text-gray-500">최대 2개 — 2개면 퓨전</span>
+                <span id="fusionBadge" class="hidden text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-gradient-to-r from-accentViolet to-accentCyan text-white fusion-badge">✨ 퓨전</span>
+              </div>
+              <span id="genreCounter" class="text-xs font-bold text-cyan-400">0/2</span>
+            </div>
+            <div id="genreChips" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <!-- 분위기 (최대 2개) -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <label class="text-xs font-semibold text-gray-300">분위기 <span class="text-gray-500 font-normal">· 최대 2개</span></label>
+              <span id="moodCounter" class="text-xs font-bold text-violet-400">0/2</span>
+            </div>
+            <div id="moodChips" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <!-- 악기 (다중 선택) -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <label class="text-xs font-semibold text-gray-300">악기</label>
+              <span id="instrumentNote" class="text-[11px] text-cyan-400/90 font-medium">미선택 시 장르 기본 편성 자동 적용</span>
+            </div>
+            <div id="instrumentChips" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <!-- 템포 (BPM) -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <label class="text-xs font-semibold text-gray-300">템포 (BPM)</label>
+              <span class="text-sm font-extrabold text-gradient"><span id="bpmValue">120</span> BPM</span>
+            </div>
+            <input id="bpmSlider" type="range" min="60" max="180" value="120" class="w-full mb-2.5" />
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="setBpm(68)" class="px-2.5 py-1 rounded-lg bg-obsidian border border-borderDark text-[11px] text-gray-300 hover:border-accentViolet transition-colors">느림 68</button>
+              <button onclick="setBpm(95)" class="px-2.5 py-1 rounded-lg bg-obsidian border border-borderDark text-[11px] text-gray-300 hover:border-accentViolet transition-colors">미디엄 95</button>
+              <button onclick="setBpm(124)" class="px-2.5 py-1 rounded-lg bg-obsidian border border-borderDark text-[11px] text-gray-300 hover:border-accentViolet transition-colors">업템포 124</button>
+              <button onclick="setBpm(148)" class="px-2.5 py-1 rounded-lg bg-obsidian border border-borderDark text-[11px] text-gray-300 hover:border-accentViolet transition-colors">빠름 148</button>
+            </div>
+          </div>
+
+          <!-- 보컬 -->
+          <div>
+            <label class="block text-xs font-semibold text-gray-300 mb-2">보컬</label>
+            <div id="vocalChips" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <!-- 음색·창법 (최대 3개) -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <label class="text-xs font-semibold text-gray-300">음색·창법 <span class="text-gray-500 font-normal">· 최대 3개</span></label>
+              <span id="timbreCounter" class="text-xs font-bold text-pink-400">0/3</span>
+            </div>
+            <div id="timbreChips" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <!-- 가창 언어 & 길이 -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-gray-300 mb-2">가창 언어</label>
+              <div id="languageChips" class="flex flex-wrap gap-1.5"></div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-300 mb-2">길이</label>
+              <div id="lengthChips" class="flex flex-wrap gap-1.5"></div>
+            </div>
+          </div>
+
+          <!-- 곡 구성 -->
+          <div>
+            <label class="block text-xs font-semibold text-gray-300 mb-2">곡 구성</label>
+            <div id="structureChips" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+          </div>
+
+          <!-- 연출 옵션 -->
+          <div class="p-3.5 rounded-xl bg-obsidian border border-borderDark space-y-2.5">
+            <label class="block text-xs font-semibold text-gray-300">연출</label>
+            <div class="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6">
+              <label class="flex items-center gap-2.5 cursor-pointer select-none">
+                <input id="backingVocalCheck" type="checkbox" checked class="w-4 h-4 rounded accent-violet-500 cursor-pointer" />
+                <span class="text-xs sm:text-sm text-gray-200">후렴 백킹보컬 (괄호 메아리)</span>
+              </label>
+              <label class="flex items-center gap-2.5 cursor-pointer select-none">
+                <input id="timestampCheck" type="checkbox" class="w-4 h-4 rounded accent-cyan-500 cursor-pointer" />
+                <span class="text-xs sm:text-sm text-gray-200">타임스탬프 구간 연출</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- 추가 요청 -->
+          <div>
+            <label for="extraRequestInput" class="block text-xs font-semibold text-gray-300 mb-1.5">
+              추가 요청 <span class="text-gray-500 font-normal">· 선택 · 프롬프트 끝에 그대로 붙음</span>
+            </label>
+            <input id="extraRequestInput" type="text" placeholder="예: Add a soaring electric guitar solo before the final chorus, punchy sub-bass"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-borderDark text-sm text-white placeholder-gray-500 focus:outline-none focus:border-accentCyan transition-colors" />
+          </div>
+        </section>
+
+        <!-- Step 3: 작사 엔진 & 가사 편집기 -->
+        <section class="bg-surface border border-borderDark rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg bg-accentViolet/20 text-violet-300 flex items-center justify-center text-xs font-bold">3</span>
+              <h2 class="text-sm sm:text-base font-bold text-white">Step 3 — 작사 엔진 & 가사 편집기</h2>
+            </div>
+          </div>
+
+          <!-- 3 Action Buttons for Lyric Generation -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <button id="geminiLyricsBtn" onclick="generateLyricsWithGemini()"
+              class="py-2.5 px-3 rounded-xl btn-gradient text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 shadow-glow">
+              <span id="geminiBtnIcon">✨</span>
+              <span id="geminiBtnText">Gemini AI 작사</span>
+            </button>
+            <button onclick="copyExternalAiPrompt()"
+              class="py-2.5 px-3 rounded-xl bg-accentCyan/15 hover:bg-accentCyan/25 border border-accentCyan/50 text-cyan-200 text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-colors">
+              <span>📋</span>
+              <span>외부 AI 작사 프롬프트 복사</span>
+            </button>
+            <button onclick="generateSmartTemplateLyrics()"
+              class="py-2.5 px-3 rounded-xl bg-obsidian hover:bg-surfaceHover border border-borderDark text-gray-200 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition-colors">
+              <span>⚡</span>
+              <span>스마트 템플릿 초안</span>
+            </button>
+          </div>
+
+          <!-- External AI Workflow Bar (Preview Toggle + Gemini/Claude Links + Auto-Clean Paste) -->
+          <div class="p-3 rounded-xl bg-obsidian border border-borderDark space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <button onclick="toggleExternalPromptPreview()" class="text-xs font-semibold text-cyan-300 hover:text-cyan-200 flex items-center gap-1.5">
+                <span id="previewToggleArrow">▶</span>
+                <span>작사 프롬프트 미리보기</span>
+              </button>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <a href="https://gemini.google.com" target="_blank" rel="noopener noreferrer"
+                  class="px-2.5 py-1 rounded-lg bg-surface hover:bg-surfaceHover border border-borderDark text-[11px] font-semibold text-violet-300 transition-colors">
+                  ↗ Gemini 열기
+                </a>
+                <a href="https://claude.ai" target="_blank" rel="noopener noreferrer"
+                  class="px-2.5 py-1 rounded-lg bg-surface hover:bg-surfaceHover border border-borderDark text-[11px] font-semibold text-amber-300 transition-colors">
+                  ↗ Claude 열기
+                </a>
+                <button onclick="pasteGeneratedLyrics()"
+                  class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-[11px] font-bold text-emerald-300 transition-colors">
+                  📥 생성된 가사 붙여넣기 (자동 정리)
+                </button>
+              </div>
+            </div>
+
+            <!-- Toggleable External AI Prompt Preview -->
+            <div id="externalPromptPreviewBox" class="hidden space-y-2 pt-1 border-t border-borderDark">
+              <textarea id="externalPromptPreviewText" readonly rows="8"
+                class="w-full px-3 py-2.5 rounded-lg bg-surface border border-borderDark text-[11px] text-gray-300 font-mono leading-relaxed focus:outline-none resize-none"></textarea>
+              <div class="flex justify-end">
+                <button onclick="copyExternalAiPrompt()" class="px-3 py-1.5 rounded-lg bg-accentCyan/20 hover:bg-accentCyan/30 text-cyan-200 text-xs font-semibold transition-colors">
+                  📋 이 프롬프트 복사하기
+                </button>
+              </div>
+            </div>
+
+            <!-- Fallback Quick-Paste Drawer (if clipboard.readText is blocked) -->
+            <div id="quickPasteBox" class="hidden space-y-2 pt-2 border-t border-borderDark">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-emerald-300">브라우저 보안으로 자동 읽기가 제한되었습니다. 아래에 붙여넣기(Ctrl+V) 후 적용하세요.</span>
+                <button onclick="closeQuickPasteBox()" class="text-xs text-gray-400 hover:text-white">✕</button>
+              </div>
+              <textarea id="quickPasteTextarea" rows="5" placeholder="Gemini나 Claude에서 복사한 제목과 가사를 그대로 붙여넣으세요..."
+                class="w-full px-3 py-2 rounded-lg bg-surface border border-emerald-500/40 text-xs text-white placeholder-gray-500 focus:outline-none"></textarea>
+              <div class="flex justify-end gap-2">
+                <button onclick="closeQuickPasteBox()" class="px-3 py-1.5 rounded-lg bg-surface border border-borderDark text-xs text-gray-300">취소</button>
+                <button onclick="applyQuickPaste()" class="px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-obsidian text-xs font-bold">자동 정리 후 적용</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 곡 제목 -->
+          <div>
+            <label for="songTitleInput" class="block text-xs font-semibold text-gray-300 mb-1.5">곡 제목</label>
+            <input id="songTitleInput" type="text" placeholder="곡 제목을 입력하거나 AI로 자동 생성하세요"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-borderDark text-sm font-semibold text-white placeholder-gray-500 focus:outline-none focus:border-accentViolet transition-colors" />
+          </div>
+
+          <!-- 가사 편집기 -->
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+              <label for="lyricsTextarea" class="text-xs font-semibold text-gray-300">
+                가사 <span class="text-gray-500 font-normal">· [Verse] [Chorus] 태그 유지 · 괄호는 백킹보컬</span>
+              </label>
+              <div class="flex items-center gap-2.5 text-[11px] text-gray-400">
+                <span id="lyricsStats">0자 · 0줄</span>
+                <button onclick="clearLyrics()" class="text-gray-400 hover:text-rose-400 transition-colors">지우기</button>
+              </div>
+            </div>
+
+            <!-- Section Tag Quick Insert Chips -->
+            <div class="flex flex-wrap gap-1.5 mb-2">
+              <button onclick="insertLyricTag('[Intro]\n')" class="px-2 py-1 rounded-lg bg-obsidian hover:bg-surfaceHover border border-borderDark text-[11px] font-mono text-cyan-300 transition-colors">[Intro]</button>
+              <button onclick="insertLyricTag('[Verse 1]\n')" class="px-2 py-1 rounded-lg bg-obsidian hover:bg-surfaceHover border border-borderDark text-[11px] font-mono text-violet-300 transition-colors">[Verse 1]</button>
+              <button onclick="insertLyricTag('[Pre-Chorus]\n')" class="px-2 py-1 rounded-lg bg-obsidian hover:bg-surfaceHover border border-borderDark text-[11px] font-mono text-violet-300 transition-colors">[Pre-Chorus]</button>
+              <button onclick="insertLyricTag('[Chorus]\n')" class="px-2 py-1 rounded-lg bg-obsidian hover:bg-surfaceHover border border-borderDark text-[11px] font-mono text-pink-300 transition-colors">[Chorus]</button>
+              <button onclick="insertLyricTag('[Verse 2]\n')" class="px-2 py-1 rounded-lg bg-obsidian hover:bg-surfaceHover border border-borderDark text-[11px] font-mono text-violet-300 transition-colors">[Verse 2]</button>
+              <button onclick="insertLyricTag('[Bridge]\n')" class="px-2 py-1 rounded-lg bg-obsidian hover:bg-surfaceHover border border-borderDark text-[11px] font-mono text-amber-300 transition-colors">[Bridge]</button>
+              <button onclick="insertLyricTag('[Outro]\n')" class="px-2 py-1 rounded-lg bg-obsidian hover:bg-surfaceHover border border-borderDark text-[11px] font-mono text-cyan-300 transition-colors">[Outro]</button>
+            </div>
+
+            <textarea id="lyricsTextarea" rows="11" placeholder="[Verse 1]&#10;여기에 가사를 입력하거나 상단의 AI 작사 / 외부 AI 프롬프트 복사 버튼을 활용해 보세요."
+              class="w-full px-3.5 py-3 rounded-xl bg-obsidian border border-borderDark text-sm text-gray-100 placeholder-gray-600 focus:outline-none focus:border-accentViolet transition-colors leading-relaxed"></textarea>
+          </div>
+        </section>
+      </div>
+
+      <!-- ==================== RIGHT COLUMN: STICKY PROMPT & LIBRARY ==================== -->
+      <aside class="lg:col-span-5 lg:sticky lg:top-[76px] space-y-5">
+
+        <!-- 실시간 Flow Music 프롬프트 -->
+        <section class="bg-surface border border-borderDark rounded-2xl p-4 sm:p-5 shadow-xl space-y-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              <h2 class="text-sm sm:text-base font-bold text-white">Flow Music 프롬프트</h2>
+            </div>
+            <span id="promptCharCount" class="text-[11px] font-mono text-gray-400">0자</span>
+          </div>
+
+          <textarea id="promptOutput" readonly rows="13"
+            class="w-full px-3.5 py-3 rounded-xl bg-obsidian border border-borderDark text-xs text-cyan-50/95 font-mono leading-relaxed focus:outline-none resize-none"></textarea>
+
+          <!-- Primary CTA & Secondary Actions -->
+          <div class="space-y-2.5">
+            <button onclick="copyAndOpenFlow()"
+              class="w-full py-3.5 px-4 rounded-xl btn-gradient text-white text-sm font-extrabold flex items-center justify-center gap-2 shadow-glow">
+              <span>🚀</span>
+              <span>복사하고 Flow 열기</span>
+            </button>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button onclick="copyPromptOnly()"
+                class="py-2.5 px-3 rounded-xl bg-obsidian hover:bg-surfaceHover border border-borderDark text-xs sm:text-sm font-semibold text-gray-200 transition-colors flex items-center justify-center gap-1.5">
+                <span>📋</span>
+                <span>프롬프트만 복사</span>
+              </button>
+              <button onclick="saveToLibrary()"
+                class="py-2.5 px-3 rounded-xl bg-obsidian hover:bg-surfaceHover border border-borderDark text-xs sm:text-sm font-semibold text-gray-200 transition-colors flex items-center justify-center gap-1.5">
+                <span>💾</span>
+                <span>보관함에 저장</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3-Step Flow Music 사용 가이드 -->
+        <section class="bg-surface border border-borderDark rounded-2xl p-4 space-y-2.5">
+          <h3 class="text-xs sm:text-sm font-bold text-gray-200 flex items-center gap-1.5">
+            <span class="text-cyan-400">💡</span>
+            <span>Flow Music 사용법</span>
+          </h3>
+          <ol class="space-y-2 text-xs text-gray-300 leading-relaxed">
+            <li class="flex gap-2">
+              <span class="w-5 h-5 rounded-full bg-accentViolet/20 text-violet-300 font-bold flex items-center justify-center flex-shrink-0 text-[11px]">1</span>
+              <span>Flow Music에서 <strong class="text-white">New session</strong> 선택</span>
+            </li>
+            <li class="flex gap-2">
+              <span class="w-5 h-5 rounded-full bg-accentViolet/20 text-violet-300 font-bold flex items-center justify-center flex-shrink-0 text-[11px]">2</span>
+              <span>프롬프트 상자에 붙여넣기 후 전송</span>
+            </li>
+            <li class="flex gap-2">
+              <span class="w-5 h-5 rounded-full bg-accentViolet/20 text-violet-300 font-bold flex items-center justify-center flex-shrink-0 text-[11px]">3</span>
+              <span>결과가 아쉬우면 Producer에게 <span class="text-cyan-300">“베이스 더 세게”</span>처럼 대화로 수정</span>
+            </li>
+          </ol>
+        </section>
+
+        <!-- 보관함 (Library) -->
+        <section class="bg-surface border border-borderDark rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <h3 class="text-sm font-bold text-white">보관함</h3>
+              <span id="libraryCountBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-obsidian border border-borderDark text-cyan-300">0</span>
+            </div>
+            <span class="text-[11px] text-gray-500">이 기기에 저장됨</span>
+          </div>
+          <div id="libraryList" class="space-y-2.5 max-h-80 overflow-y-auto pr-1">
+            <!-- Rendered by JS -->
+          </div>
+        </section>
+
+      </aside>
+    </div>
+  </main>
+
+  <!-- ==================== MOBILE FIXED BOTTOM ACTION BAR ==================== -->
+  <div class="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-obsidian/95 backdrop-blur-xl border-t border-borderDark px-4 py-3 flex items-center gap-2.5">
+    <button onclick="copyPromptOnly()" class="px-3.5 py-3 rounded-xl bg-surface border border-borderDark text-xs font-bold text-gray-200 flex-shrink-0">
+      📋 프롬프트 복사
+    </button>
+    <button onclick="copyAndOpenFlow()" class="flex-1 py-3 px-4 rounded-xl btn-gradient text-white text-sm font-extrabold flex items-center justify-center gap-1.5 shadow-glow">
+      <span>🚀</span>
+      <span>복사하고 Flow 열기</span>
+    </button>
+  </div>
+
+  <!-- ==================== MODAL: GEMINI API KEY ==================== -->
+  <div id="apiModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-surface border border-borderDark rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <span>🔑</span>
+          <span>Gemini API 키 설정</span>
+        </h3>
+        <button onclick="closeApiModal()" class="text-gray-400 hover:text-white text-lg leading-none">✕</button>
+      </div>
+      <p class="text-xs text-gray-300 leading-relaxed bg-obsidian p-3 rounded-xl border border-borderDark">
+        설치한 앱에서 AI 작사를 쓰려면 Google AI Studio에서 발급한 본인 키를 넣으세요. 키는 외부 서버로 전송되지 않고 <strong>이 기기 브라우저(localStorage)에만 저장</strong>됩니다.
+      </p>
+      <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer"
+        class="inline-flex items-center gap-1.5 text-xs font-semibold text-cyan-400 hover:text-cyan-300 underline underline-offset-4">
+        ↗ Google AI Studio에서 무료 API 키 발급받기
+      </a>
+      <div>
+        <label class="block text-xs font-semibold text-gray-300 mb-1.5">Gemini API Key</label>
+        <div class="relative">
+          <input id="apiKeyInput" type="password" placeholder="AIzaSy..."
+            class="w-full pl-3.5 pr-16 py-2.5 rounded-xl bg-obsidian border border-borderDark text-sm text-white placeholder-gray-600 focus:outline-none focus:border-accentViolet font-mono" />
+          <button onclick="toggleApiKeyVisibility()" id="toggleApiVisBtn" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-gray-400 hover:text-white px-2 py-1">보기</button>
+        </div>
+      </div>
+      <div class="flex items-center justify-between gap-2 pt-2">
+        <button onclick="deleteApiKey()" class="px-3.5 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs font-bold border border-rose-500/20 transition-colors">
+          키 삭제
+        </button>
+        <div class="flex gap-2">
+          <button onclick="closeApiModal()" class="px-4 py-2 rounded-xl bg-obsidian border border-borderDark text-xs font-semibold text-gray-300 hover:text-white">취소</button>
+          <button onclick="saveApiKey()" class="px-5 py-2 rounded-xl btn-gradient text-white text-xs font-bold">저장하기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: PWA INSTALL GUIDE & DEPLOY KIT ==================== -->
+  <div id="pwaModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-surface border border-borderDark rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <span>📲</span>
+          <span>PWA 앱 설치 안내 & 배포 키트</span>
+        </h3>
+        <button onclick="closePwaModal()" class="text-gray-400 hover:text-white text-lg leading-none">✕</button>
+      </div>
+
+      <p class="text-xs text-gray-300 leading-relaxed">
+        현재 브라우저 환경(iOS Safari, 미리보기 창 또는 이미 설치된 상태)에서는 자동 설치 팝업이 지원되지 않습니다. 아래 방법으로 홈 화면에 앱처럼 설치할 수 있습니다.
+      </p>
+
+      <div class="space-y-2.5 text-xs">
+        <div class="p-3 rounded-xl bg-obsidian border border-borderDark">
+          <div class="font-bold text-violet-300 mb-1">🤖 Android (Chrome)</div>
+          <p class="text-gray-300">우측 상단 <strong>⋮ 메뉴</strong> → <strong>「앱 설치」</strong> 또는 <strong>「홈 화면에 추가」</strong> 선택</p>
+        </div>
+        <div class="p-3 rounded-xl bg-obsidian border border-borderDark">
+          <div class="font-bold text-cyan-300 mb-1">💻 PC (Chrome / Edge)</div>
+          <p class="text-gray-300">주소창 우측의 <strong>설치 아이콘(⊕)</strong> 클릭 → <strong>「설치」</strong> 클릭</p>
+        </div>
+        <div class="p-3 rounded-xl bg-obsidian border border-borderDark">
+          <div class="font-bold text-pink-300 mb-1">🍎 iPhone / iPad (Safari)</div>
+          <p class="text-gray-300">하단 <strong>공유 버튼(□↑)</strong> → <strong>「홈 화면에 추가」</strong> → <strong>「추가」</strong> 선택</p>
+        </div>
+      </div>
+
+      <!-- GitHub Pages Deploy Kit -->
+      <div class="p-3.5 rounded-xl bg-gradient-to-br from-accentViolet/10 to-accentCyan/10 border border-accentViolet/30 space-y-2.5">
+        <div class="text-xs font-bold text-white">🚀 GitHub Pages 배포용 PWA 키트</div>
+        <p class="text-[11px] text-gray-300 leading-relaxed">
+          이 <code class="text-cyan-300">index.html</code>과 함께 아래 2개 파일을 GitHub Pages 저장소에 올리면 네이티브 설치형 PWA로 작동합니다.
+        </p>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="downloadManifestFile()" class="px-3 py-2 rounded-xl bg-obsidian hover:bg-surfaceHover border border-borderDark text-xs font-semibold text-cyan-300 transition-colors">
+            ⬇️ manifest.json 다운로드
+          </button>
+          <button onclick="downloadSwFile()" class="px-3 py-2 rounded-xl bg-obsidian hover:bg-surfaceHover border border-borderDark text-xs font-semibold text-violet-300 transition-colors">
+            ⬇️ sw.js 다운로드
+          </button>
+        </div>
+      </div>
+
+      <div class="flex justify-end">
+        <button onclick="closePwaModal()" class="px-5 py-2 rounded-xl btn-gradient text-white text-xs font-bold">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST CONTAINER ==================== -->
+  <div id="toastContainer" class="fixed bottom-20 lg:bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none"></div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    /* =========================================================================
+       1. DATA & BILINGUAL PRODUCTION TAGS
+       ========================================================================= */
+    const STORAGE_KEYS = {
+      API_KEY: 'flow_studio_gemini_api_key',
+      LIBRARY: 'flow_studio_library_v2',
+      DRAFT: 'flow_studio_draft_v2'
+    };
+
+    const PRESETS = [
+      {
+        id: 'kpop',
+        icon: '⚡',
+        name: 'K-Pop 업템포',
+        desc: '중독성 훅 · 128 BPM',
+        topic: '네온 불빛 아래 멈추지 않는 우리의 밤',
+        keywords: '네온사인, 심장박동, 스포트라이트, 리듬',
+        story: '도시의 밤을 무대 삼아 자유롭게 춤추는 청춘의 에너지',
+        genres: ['K-Pop', 'Synth-Pop'],
+        moods: ['에너제틱', '청량한'],
+        instruments: ['신시사이저', '808 베이스', '드럼 머신'],
+        bpm: 128,
+        vocal: '여성 보컬',
+        timbres: ['청아한', '파워풀한', '트렌디한 랩'],
+        language: '한영 혼합',
+        length: '3:00',
+        structure: 'Standard Pop',
+        backingVocal: true,
+        timestamp: false
+      },
+      {
+        id: 'meditation',
+        icon: '🧘',
+        name: '528Hz 명상 힐링',
+        desc: '깊은 치유 · 연주곡',
+        topic: '528Hz 새벽 숲의 깊은 치유와 호흡',
+        keywords: '빛, 고요, 호흡, 치유',
+        story: '마음의 소음을 내려놓고 자연의 주파수에 머무는 시간',
+        lyricMode: 'manual',
+        genres: ['Ambient 528Hz', 'New Age'],
+        moods: ['힐링/평온', '몽환적인'],
+        instruments: ['싱잉볼/패드', '피아노', '스트링'],
+        bpm: 64,
+        vocal: '연주곡/Instrumental',
+        timbres: [],
+        language: '가사 없음',
+        length: '3:30',
+        structure: 'Instrumental Ambient',
+        backingVocal: false,
+        timestamp: true
+      },
+      {
+        id: 'erock',
+        icon: '🎸',
+        name: '일렉트로닉 록',
+        desc: '강렬한 기타 · 142 BPM',
+        topic: '한계를 부수고 폭풍 속으로 달려가는 질주',
+        keywords: '번개, 불꽃, 자유, 외침',
+        story: '두려움을 떨쳐내고 새로운 세계로 도약하는 순간',
+        genres: ['Electronic Rock', 'Indie Rock'],
+        moods: ['다크/강렬한', '에너제틱'],
+        instruments: ['일렉기타', '신시사이저', '어쿠스틱 드럼'],
+        bpm: 142,
+        vocal: '남성 보컬',
+        timbres: ['허스키한', '파워풀한'],
+        language: '한영 혼합',
+        length: '3:00',
+        structure: 'Standard Pop',
+        backingVocal: true,
+        timestamp: false
+      },
+      {
+        id: 'hiphop',
+        icon: '🎧',
+        name: '감성 힙합·R&B',
+        desc: '그루비 808 · 94 BPM',
+        topic: '비 오는 새벽 창가에서 떠올리는 너의 목소리',
+        keywords: '빗소리, 새벽, 커피, 기억',
+        story: '지나간 계절의 온기를 담담하게 읊조리는 감성 트랙',
+        genres: ['Hip-Hop', 'R&B'],
+        moods: ['감성적인', '그루비한'],
+        instruments: ['808 베이스', '피아노', '드럼 머신'],
+        bpm: 94,
+        vocal: '혼성 듀엣',
+        timbres: ['그루비한', '트렌디한 랩', '감미로운'],
+        language: '한국어',
+        length: '3:00',
+        structure: 'Standard Pop',
+        backingVocal: true,
+        timestamp: false
+      },
+      {
+        id: 'ballad',
+        icon: '🎻',
+        name: '시네마틱 발라드',
+        desc: '웅장한 스트링 · 72 BPM',
+        topic: '계절이 바뀌어도 변하지 않는 약속',
+        keywords: '약속, 별빛, 눈물, 영원',
+        story: '영화의 엔딩 크레딧처럼 여운이 길게 남는 사랑 노래',
+        genres: ['Ballad', 'Cinematic'],
+        moods: ['애절한', '웅장한'],
+        instruments: ['피아노', '스트링', '어쿠스틱 드럼'],
+        bpm: 72,
+        vocal: '여성 보컬',
+        timbres: ['청아한', '파워풀한', '감미로운'],
+        language: '한국어',
+        length: '3:30',
+        structure: 'Ballad Build-up',
+        backingVocal: false,
+        timestamp: true
+      },
+      {
+        id: 'citypop',
+        icon: '🌃',
+        name: '시티팝',
+        desc: '레트로 드라이브 · 112 BPM',
+        topic: '해안도로를 달리는 여름밤의 시티 드라이브',
+        keywords: '해안도로, 노을, 카세트, 바람',
+        story: '80년대 감성의 반짝이는 야경과 시원한 밤바람',
+        genres: ['City Pop', 'Funk/Jazz'],
+        moods: ['그루비한', '몽환적인'],
+        instruments: ['슬랩 베이스', '신시사이저', '색소폰'],
+        bpm: 112,
+        vocal: '여성 보컬',
+        timbres: ['속삭이는', '몽환적인', '그루비한'],
+        language: '한국어',
+        length: '3:00',
+        structure: 'Standard Pop',
+        backingVocal: true,
+        timestamp: false
+      }
+    ];
+
+    const QUICK_KEYWORDS = ['별빛', '새벽', '네온사인', '파도', '심장박동', '기억', '자유', '여름밤'];
+
+    const LYRIC_MODES = [
+      { id: 'ai', label: 'AI 자동 작사', sub: 'Gemini API' },
+      { id: 'external', label: '외부 AI 프롬프트 복사', sub: 'Gemini·Claude' },
+      { id: 'manual', label: '직접 작성', sub: '수동 입력' },
+      { id: 'template', label: '스마트 템플릿', sub: '오프라인 초안' }
+    ];
+
+    const GENRE_OPTIONS = [
+      { id: 'K-Pop', ko: 'K-Pop', en: 'K-Pop' },
+      { id: 'Synth-Pop', ko: '신스팝', en: 'Synth-Pop' },
+      { id: 'R&B', ko: 'R&B', en: 'Modern R&B' },
+      { id: 'Hip-Hop', ko: '힙합', en: 'Melodic Hip-Hop' },
+      { id: 'Electronic Rock', ko: '일렉트로닉 록', en: 'Electronic Rock' },
+      { id: 'Indie Rock', ko: '인디 록', en: 'Indie Rock' },
+      { id: 'Ballad', ko: '발라드', en: 'Emotional Ballad' },
+      { id: 'Cinematic', ko: '시네마틱', en: 'Cinematic Orchestral' },
+      { id: 'City Pop', ko: '시티팝', en: '80s City Pop' },
+      { id: 'Lo-Fi', ko: '로파이', en: 'Lo-Fi Chillhop' },
+      { id: 'Funk/Jazz', ko: '펑크/재즈', en: 'Funk Jazz' },
+      { id: 'Ambient 528Hz', ko: '528Hz 앰비언트', en: '528Hz Healing Ambient' },
+      { id: 'New Age', ko: '뉴에이지', en: 'New Age Meditation' },
+      { id: 'Acoustic Folk', ko: '어쿠스틱 포크', en: 'Acoustic Folk' }
+    ];
+
+    const MOOD_OPTIONS = [
+      { id: '에너제틱', en: 'Energetic & Uplifting' },
+      { id: '청량한', en: 'Fresh & Bright' },
+      { id: '몽환적인', en: 'Dreamy & Atmospheric' },
+      { id: '감성적인', en: 'Emotional & Warm' },
+      { id: '힐링/평온', en: 'Peaceful & Healing' },
+      { id: '웅장한', en: 'Epic & Grand' },
+      { id: '그루비한', en: 'Groovy & Stylish' },
+      { id: '애절한', en: 'Melancholic & Heartfelt' },
+      { id: '다크/강렬한', en: 'Dark & Intense' },
+      { id: '희망찬', en: 'Hopeful & Inspiring' }
+    ];
+
+    const INSTRUMENT_OPTIONS = [
+      { id: '피아노', en: 'Warm Piano' },
+      { id: '신시사이저', en: 'Analog Synthesizer' },
+      { id: '일렉기타', en: 'Electric Guitar' },
+      { id: '어쿠스틱기타', en: 'Acoustic Guitar' },
+      { id: '808 베이스', en: 'Deep 808 Bass' },
+      { id: '슬랩 베이스', en: 'Funky Slap Bass' },
+      { id: '스트링', en: 'Lush Strings Orchestra' },
+      { id: '드럼 머신', en: 'Punchy Drum Machine' },
+      { id: '어쿠스틱 드럼', en: 'Live Acoustic Drums' },
+      { id: '싱잉볼/패드', en: 'Tibetan Singing Bowl & Ethereal Pads' },
+      { id: '색소폰', en: 'Smooth Saxophone' }
+    ];
+
+    const VOCAL_OPTIONS = [
+      { id: '여성 보컬', en: 'Female Lead Vocal' },
+      { id: '남성 보컬', en: 'Male Lead Vocal' },
+      { id: '혼성 듀엣', en: 'Male & Female Duet Vocals' },
+      { id: '코러스/합창', en: 'Rich Choir & Layered Harmony Vocals' },
+      { id: '연주곡/Instrumental', en: 'Instrumental Only (No Vocals)' }
+    ];
+
+    const TIMBRE_OPTIONS = [
+      { id: '청아한', en: 'Crystal Clear' },
+      { id: '허스키한', en: 'Husky & Raspy' },
+      { id: '속삭이는', en: 'Breathy & Intimate' },
+      { id: '파워풀한', en: 'Powerful Belting' },
+      { id: '몽환적인', en: 'Ethereal & Airy' },
+      { id: '그루비한', en: 'Soulful & Groovy' },
+      { id: '트렌디한 랩', en: 'Melodic Rap Flow' },
+      { id: '감미로운', en: 'Sweet & Smooth' },
+      { id: '오토튠/보코더', en: 'Subtle Vocoder/Autotune' }
+    ];
+
+    const LANGUAGE_OPTIONS = [
+      { id: '한국어', en: 'Korean' },
+      { id: '영어', en: 'English' },
+      { id: '한영 혼합', en: 'Korean with natural English hooks' },
+      { id: '일본어', en: 'Japanese' },
+      { id: '가사 없음', en: 'No lyrics (Instrumental)' }
+    ];
+
+    const LENGTH_OPTIONS = ['1:30', '2:00', '2:30', '3:00', '3:30'];
+
+    const STRUCTURE_OPTIONS = [
+      { id: 'Standard Pop', ko: '표준 팝', desc: 'Intro - Verse 1 - Pre-Chorus - Chorus - Verse 2 - Bridge - Chorus - Outro' },
+      { id: 'Short Viral', ko: '숏폼·바이럴', desc: 'Intro - Verse - Pre-Chorus - Explosive Chorus - Outro' },
+      { id: 'Ballad Build-up', ko: '발라드 빌드업', desc: 'Piano Intro - Soft Verse 1 - Chorus - Verse 2 - Orchestral Bridge - Climax Chorus - Fade Outro' },
+      { id: 'Instrumental Ambient', ko: '앰비언트·연주곡', desc: 'Ambient Intro - Main Melodic Flow - Deep Resonance - Gentle Fade Outro' }
+    ];
+
+    /* =========================================================================
+       2. STATE
+       ========================================================================= */
+    let state = {
+      topic: '',
+      keywords: '',
+      story: '',
+      lyricMode: 'external',
+      genres: ['K-Pop'],
+      moods: ['에너제틱'],
+      instruments: [],
+      bpm: 124,
+      vocal: '여성 보컬',
+      timbres: ['청아한'],
+      language: '한영 혼합',
+      length: '3:00',
+      structure: 'Standard Pop',
+      backingVocal: true,
+      timestamp: false,
+      extraRequest: '',
+      songTitle: '',
+      lyrics: ''
+    };
+
+    let deferredPwaPrompt = null;
+    let isPwaInstalled = false;
+
+    /* =========================================================================
+       3. INITIALIZATION
+       ========================================================================= */
+    document.addEventListener('DOMContentLoaded', () => {
+      initPwaAssets();
+      registerServiceWorker();
+      loadDraft();
+      renderAllControls();
+      bindEvents();
+      updateApiStatusDot();
+      renderLibrary();
+      updatePrompts();
+    });
+
+    function bindEvents() {
+      const bindInput = (id, key) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('input', (e) => {
+          state[key] = e.target.value;
+          if (key === 'lyrics') updateLyricsStats();
+          saveDraft();
+          updatePrompts();
+        });
+      };
+
+      bindInput('topicInput', 'topic');
+      bindInput('keywordsInput', 'keywords');
+      bindInput('storyInput', 'story');
+      bindInput('extraRequestInput', 'extraRequest');
+      bindInput('songTitleInput', 'songTitle');
+      bindInput('lyricsTextarea', 'lyrics');
+
+      document.getElementById('bpmSlider').addEventListener('input', (e) => {
+        state.bpm = parseInt(e.target.value, 10);
+        document.getElementById('bpmValue').textContent = state.bpm;
+        saveDraft();
+        updatePrompts();
+      });
+
+      document.getElementById('backingVocalCheck').addEventListener('change', (e) => {
+        state.backingVocal = e.target.checked;
+        saveDraft();
+        updatePrompts();
+      });
+
+      document.getElementById('timestampCheck').addEventListener('change', (e) => {
+        state.timestamp = e.target.checked;
+        saveDraft();
+        updatePrompts();
+      });
+    }
+
+    /* =========================================================================
+       4. RENDER CONTROLS
+       ========================================================================= */
+    function renderAllControls() {
+      document.getElementById('topicInput').value = state.topic;
+      document.getElementById('keywordsInput').value = state.keywords;
+      document.getElementById('storyInput').value = state.story;
+      document.getElementById('extraRequestInput').value = state.extraRequest;
+      document.getElementById('songTitleInput').value = state.songTitle;
+      document.getElementById('lyricsTextarea').value = state.lyrics;
+      document.getElementById('bpmSlider').value = state.bpm;
+      document.getElementById('bpmValue').textContent = state.bpm;
+      document.getElementById('backingVocalCheck').checked = state.backingVocal;
+      document.getElementById('timestampCheck').checked = state.timestamp;
+
+      renderPresets();
+      renderQuickKeywords();
+      renderLyricModes();
+      renderGenreChips();
+      renderMoodChips();
+      renderInstrumentChips();
+      renderVocalChips();
+      renderTimbreChips();
+      renderLanguageChips();
+      renderLengthChips();
+      renderStructureChips();
+      updateLyricsStats();
+    }
+
+    function renderPresets() {
+      document.getElementById('presetGrid').innerHTML = PRESETS.map(p => `
+        <button onclick="applyPreset('${p.id}')"
+          class="text-left p-3 rounded-xl bg-obsidian hover:bg-surfaceHover border border-borderDark hover:border-accentViolet/60 transition-all group">
+          <div class="flex items-center gap-1.5 mb-1">
+            <span class="text-sm">${p.icon}</span>
+            <span class="text-xs font-bold text-white group-hover:text-violet-300 transition-colors truncate">${p.name}</span>
+          </div>
+          <p class="text-[11px] text-gray-400 truncate">${p.desc}</p>
+        </button>
+      `).join('');
+    }
+
+    function renderQuickKeywords() {
+      document.getElementById('quickKeywordsContainer').innerHTML = QUICK_KEYWORDS.map(kw => `
+        <button onclick="appendKeyword('${kw}')"
+          class="px-2 py-0.5 rounded-full bg-obsidian hover:bg-accentViolet/20 border border-borderDark hover:border-accentViolet/50 text-[11px] text-gray-400 hover:text-violet-200 transition-colors">
+          + ${kw}
+        </button>
+      `).join('');
+    }
+
+    function renderLyricModes() {
+      document.getElementById('lyricModeContainer').innerHTML = LYRIC_MODES.map(m => {
+        const active = state.lyricMode === m.id;
+        return `
+          <button onclick="setSingle('lyricMode', '${m.id}')"
+            class="p-2.5 rounded-xl border text-left transition-all ${
+              active
+                ? 'bg-accentViolet/20 border-accentViolet text-white'
+                : 'bg-obsidian border-borderDark text-gray-400 hover:text-gray-200 hover:border-gray-600'
+            }">
+            <div class="text-xs font-bold truncate">${m.label}</div>
+            <div class="text-[10px] ${active ? 'text-violet-300' : 'text-gray-500'} mt-0.5">${m.sub}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderGenreChips() {
+      document.getElementById('genreChips').innerHTML = GENRE_OPTIONS.map(g => {
+        const selected = state.genres.includes(g.id);
+        return `
+          <button onclick="toggleMulti('genres', '${g.id}', 2)"
+            class="px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${
+              selected
+                ? 'bg-accentCyan/20 border-accentCyan text-cyan-200 shadow-cyanGlow'
+                : 'bg-obsidian border-borderDark text-gray-300 hover:border-gray-500'
+            }">
+            ${g.ko}
+          </button>
+        `;
+      }).join('');
+      document.getElementById('genreCounter').textContent = `${state.genres.length}/2`;
+      document.getElementById('fusionBadge').classList.toggle('hidden', state.genres.length !== 2);
+    }
+
+    function renderMoodChips() {
+      document.getElementById('moodChips').innerHTML = MOOD_OPTIONS.map(m => {
+        const selected = state.moods.includes(m.id);
+        return `
+          <button onclick="toggleMulti('moods', '${m.id}', 2)"
+            class="px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${
+              selected
+                ? 'bg-accentViolet/25 border-accentViolet text-violet-200'
+                : 'bg-obsidian border-borderDark text-gray-300 hover:border-gray-500'
+            }">
+            ${m.id}
+          </button>
+        `;
+      }).join('');
+      document.getElementById('moodCounter').textContent = `${state.moods.length}/2`;
+    }
+
+    function renderInstrumentChips() {
+      document.getElementById('instrumentChips').innerHTML = INSTRUMENT_OPTIONS.map(inst => {
+        const selected = state.instruments.includes(inst.id);
+        return `
+          <button onclick="toggleMulti('instruments', '${inst.id}', 11)"
+            class="px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${
+              selected
+                ? 'bg-emerald-500/20 border-emerald-400/70 text-emerald-200'
+                : 'bg-obsidian border-borderDark text-gray-300 hover:border-gray-500'
+            }">
+            ${inst.id}
+          </button>
+        `;
+      }).join('');
+      document.getElementById('instrumentNote').textContent = state.instruments.length === 0
+        ? '미선택 시 장르 기본 편성 자동 적용'
+        : `${state.instruments.length}개 선택됨`;
+    }
+
+    function renderVocalChips() {
+      document.getElementById('vocalChips').innerHTML = VOCAL_OPTIONS.map(v => {
+        const selected = state.vocal === v.id;
+        return `
+          <button onclick="setSingle('vocal', '${v.id}')"
+            class="px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${
+              selected
+                ? 'bg-accentViolet/25 border-accentViolet text-white'
+                : 'bg-obsidian border-borderDark text-gray-300 hover:border-gray-500'
+            }">
+            ${v.id}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderTimbreChips() {
+      document.getElementById('timbreChips').innerHTML = TIMBRE_OPTIONS.map(t => {
+        const selected = state.timbres.includes(t.id);
+        return `
+          <button onclick="toggleMulti('timbres', '${t.id}', 3)"
+            class="px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${
+              selected
+                ? 'bg-pink-500/20 border-pink-400/70 text-pink-200'
+                : 'bg-obsidian border-borderDark text-gray-300 hover:border-gray-500'
+            }">
+            ${t.id}
+          </button>
+        `;
+      }).join('');
+      document.getElementById('timbreCounter').textContent = `${state.timbres.length}/3`;
+    }
+
+    function renderLanguageChips() {
+      document.getElementById('languageChips').innerHTML = LANGUAGE_OPTIONS.map(l => {
+        const selected = state.language === l.id;
+        return `
+          <button onclick="setSingle('language', '${l.id}')"
+            class="px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-all ${
+              selected
+                ? 'bg-accentCyan/20 border-accentCyan text-cyan-200'
+                : 'bg-obsidian border-borderDark text-gray-300 hover:border-gray-500'
+            }">
+            ${l.id}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderLengthChips() {
+      document.getElementById('lengthChips').innerHTML = LENGTH_OPTIONS.map(len => {
+        const selected = state.length === len;
+        return `
+          <button onclick="setSingle('length', '${len}')"
+            class="px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-all ${
+              selected
+                ? 'bg-accentCyan/20 border-accentCyan text-cyan-200'
+                : 'bg-obsidian border-borderDark text-gray-300 hover:border-gray-500'
+            }">
+            ${len}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderStructureChips() {
+      document.getElementById('structureChips').innerHTML = STRUCTURE_OPTIONS.map(s => {
+        const selected = state.structure === s.id;
+        return `
+          <button onclick="setSingle('structure', '${s.id}')"
+            class="p-2.5 rounded-xl border text-left transition-all ${
+              selected
+                ? 'bg-accentViolet/20 border-accentViolet text-white'
+                : 'bg-obsidian border-borderDark text-gray-300 hover:border-gray-500'
+            }">
+            <div class="text-xs font-bold">${s.ko} <span class="text-[10px] font-normal text-gray-400">(${s.id})</span></div>
+            <div class="text-[10px] text-gray-400 mt-0.5 truncate">${s.desc}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    /* =========================================================================
+       5. STATE MUTATORS
+       ========================================================================= */
+    function applyPreset(id) {
+      const p = PRESETS.find(item => item.id === id);
+      if (!p) return;
+      state.topic = p.topic;
+      state.keywords = p.keywords;
+      state.story = p.story;
+      if (p.lyricMode) state.lyricMode = p.lyricMode;
+      state.genres = [...p.genres];
+      state.moods = [...p.moods];
+      state.instruments = [...p.instruments];
+      state.bpm = p.bpm;
+      state.vocal = p.vocal;
+      state.timbres = [...p.timbres];
+      state.language = p.language;
+      state.length = p.length;
+      state.structure = p.structure;
+      state.backingVocal = p.backingVocal;
+      state.timestamp = p.timestamp;
+
+      renderAllControls();
+      saveDraft();
+      updatePrompts();
+      showToast(`⚡ '${p.name}' 프리셋이 적용되었습니다.`);
+    }
+
+    function resetAll() {
+      state = {
+        topic: '',
+        keywords: '',
+        story: '',
+        lyricMode: 'external',
+        genres: ['K-Pop'],
+        moods: ['에너제틱'],
+        instruments: [],
+        bpm: 124,
+        vocal: '여성 보컬',
+        timbres: ['청아한'],
+        language: '한영 혼합',
+        length: '3:00',
+        structure: 'Standard Pop',
+        backingVocal: true,
+        timestamp: false,
+        extraRequest: '',
+        songTitle: '',
+        lyrics: ''
+      };
+      renderAllControls();
+      saveDraft();
+      updatePrompts();
+      showToast('모든 설정이 초기화되었습니다.');
+    }
+
+    function appendKeyword(kw) {
+      const list = state.keywords.split(',').map(s => s.trim()).filter(Boolean);
+      if (!list.includes(kw)) {
+        list.push(kw);
+        state.keywords = list.join(', ');
+        document.getElementById('keywordsInput').value = state.keywords;
+        saveDraft();
+        updatePrompts();
+      }
+    }
+
+    function toggleMulti(key, val, max) {
+      const arr = state[key];
+      const idx = arr.indexOf(val);
+      if (idx > -1) {
+        arr.splice(idx, 1);
+      } else {
+        if (arr.length >= max) {
+          showToast(`최대 ${max}개까지 선택할 수 있습니다.`);
+          return;
+        }
+        arr.push(val);
+      }
+      renderAllControls();
+      saveDraft();
+      updatePrompts();
+    }
+
+    function setSingle(key, val) {
+      state[key] = val;
+      if (key === 'vocal' && val === '연주곡/Instrumental') {
+        state.language = '가사 없음';
+      }
+      renderAllControls();
+      saveDraft();
+      updatePrompts();
+    }
+
+    function setBpm(val) {
+      state.bpm = val;
+      document.getElementById('bpmSlider').value = val;
+      document.getElementById('bpmValue').textContent = val;
+      saveDraft();
+      updatePrompts();
+    }
+
+    function insertLyricTag(tag) {
+      const ta = document.getElementById('lyricsTextarea');
+      const start = ta.selectionStart;
+      const end = ta.selectionEnd;
+      ta.value = ta.value.substring(0, start) + tag + ta.value.substring(end);
+      ta.focus();
+      ta.selectionStart = ta.selectionEnd = start + tag.length;
+      state.lyrics = ta.value;
+      updateLyricsStats();
+      saveDraft();
+      updatePrompts();
+    }
+
+    function clearLyrics() {
+      state.lyrics = '';
+      document.getElementById('lyricsTextarea').value = '';
+      updateLyricsStats();
+      saveDraft();
+      updatePrompts();
+    }
+
+    function updateLyricsStats() {
+      const text = state.lyrics || '';
+      const chars = text.length;
+      const lines = text.trim() ? text.split('\n').length : 0;
+      document.getElementById('lyricsStats').textContent = `${chars}자 · ${lines}줄`;
+    }
+
+    /* =========================================================================
+       6. EXTERNAL AI LYRIC PROMPT BUILDER & AUTO-CLEAN PASTE (NEW FEATURE)
+       ========================================================================= */
+    function buildExternalAiLyricPrompt() {
+      const structObj = STRUCTURE_OPTIONS.find(s => s.id === state.structure) || STRUCTURE_OPTIONS[0];
+      const genreStr = state.genres.length === 2
+        ? `${state.genres[0]} + ${state.genres[1]} (퓨전)`
+        : (state.genres[0] || 'Pop');
+      const moodStr = state.moods.length ? state.moods.join(', ') : '감성적인';
+      const timbreStr = state.timbres.length ? ` (${state.timbres.join(', ')})` : '';
+
+      const lines = [
+        `당신은 프로 K-Pop 및 글로벌 음악 작사가입니다.`,
+        `아래 조건에 맞춰 Google Flow Music에서 바로 노래로 생성할 수 있는 완성도 높은 곡 제목과 가사를 작성해주세요.`,
+        ``,
+        `[곡 정보]`,
+        `- 주제: ${state.topic.trim() || '자유 주제 (분위기에 어울리는 매력적인 주제 선정)'}`,
+        `- 필수 키워드: ${state.keywords.trim() || '없음 (주제에 어울리는 감각적인 어휘 사용)'}`,
+        `- 이야기 한 줄: ${state.story.trim() || '없음'}`,
+        `- 장르: ${genreStr}`,
+        `- 분위기: ${moodStr}`,
+        `- 템포: ${state.bpm} BPM`,
+        `- 보컬: ${state.vocal}${timbreStr}`,
+        `- 가창 언어: ${state.language}`,
+        `- 목표 길이: 약 ${state.length}`,
+        `- 곡 구성: ${structObj.ko} (${structObj.desc})`,
+        ``,
+        `[작사 및 연출 규칙]`,
+        `1. 리듬감과 음절 호흡: ${state.bpm} BPM에 맞춰 각 소절의 글자 수와 호흡을 자연스럽게 맞추고, 운율(라임)이 살아있게 작성하세요.`,
+        `2. Flow Music 섹션 태그: 반드시 [Intro], [Verse 1], [Pre-Chorus], [Chorus], [Verse 2], [Bridge], [Outro] 등 영문 대괄호 태그를 유지하세요.`,
+        state.backingVocal
+          ? `3. 후렴 백킹보컬: [Chorus] 구간의 핵심 라인 끝에 (yeah), (따라와) 같은 괄호() 형태의 백킹보컬·메아리 코러스를 자연스럽게 넣어주세요.`
+          : `3. 후렴 백킹보컬: 괄호() 코러스 없이 깔끔한 메인 보컬 라인으로만 작성하세요.`,
+        state.timestamp
+          ? `4. 타임스탬프 연출: 곡 길이(${state.length})에 맞춰 각 구간 태그 앞에 [0:00], [0:35] 같은 타임스탬프를 표기해주세요.`
+          : `4. 타임스탬프 없이 섹션 태그만 깔끔하게 작성하세요.`,
+        ``,
+        `[출력 형식 — 반드시 아래 형식으로만 출력]`,
+        `제목: (곡 제목)`,
+        ``,
+        `[Intro]`,
+        `...`
+      ];
+
+      return lines.join('\n');
+    }
+
+    function copyExternalAiPrompt() {
+      const prompt = buildExternalAiLyricPrompt();
+      if (copyTextSafe(prompt)) {
+        showToast('📋 외부 AI 작사 프롬프트가 복사되었습니다! Gemini나 Claude에 붙여넣으세요.');
+      } else {
+        showToast('복사에 실패했습니다. 미리보기에서 직접 복사해주세요.');
+      }
+    }
+
+    function toggleExternalPromptPreview() {
+      const box = document.getElementById('externalPromptPreviewBox');
+      const arrow = document.getElementById('previewToggleArrow');
+      const isHidden = box.classList.contains('hidden');
+      box.classList.toggle('hidden');
+      arrow.textContent = isHidden ? '▼' : '▶';
+      if (isHidden) {
+        document.getElementById('externalPromptPreviewText').value = buildExternalAiLyricPrompt();
+      }
+    }
+
+    async function pasteGeneratedLyrics() {
+      try {
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          const text = await navigator.clipboard.readText();
+          if (text && text.trim()) {
+            applyCleanedLyrics(text);
+            return;
+          }
+        }
+        openQuickPasteBox();
+      } catch {
+        openQuickPasteBox();
+      }
+    }
+
+    function openQuickPasteBox() {
+      const box = document.getElementById('quickPasteBox');
+      box.classList.remove('hidden');
+      const ta = document.getElementById('quickPasteTextarea');
+      ta.value = '';
+      ta.focus();
+    }
+
+    function closeQuickPasteBox() {
+      document.getElementById('quickPasteBox').classList.add('hidden');
+    }
+
+    function applyQuickPaste() {
+      const raw = document.getElementById('quickPasteTextarea').value;
+      if (!raw.trim()) {
+        showToast('붙여넣을 가사를 입력해주세요.');
+        return;
+      }
+      applyCleanedLyrics(raw);
+      closeQuickPasteBox();
+    }
+
+    function applyCleanedLyrics(rawText) {
+      // Strip markdown code fences (```text, ```, etc.)
+      let cleaned = rawText.replace(/```[a-zA-Z]*\n?/g, '').replace(/```/g, '').trim();
+
+      // Auto-extract title if present (e.g., "제목: ...", "**제목:** ...", "Title: ...")
+      const lines = cleaned.split('\n');
+      let extractedTitle = '';
+      let startIdx = 0;
+
+      for (let i = 0; i < Math.min(lines.length, 4); i++) {
+        const match = lines[i].match(/^\s*(?:\*{1,2})?(?:제목|곡\s*제목|Title)\s*[:：-]\s*(?:\*{1,2})?(.+?)(?:\*{1,2})?\s*$/i);
+        if (match) {
+          extractedTitle = match[1].replace(/^["'「『]|["'」』]$/g, '').trim();
+          lines.splice(i, 1);
+          break;
+        }
+      }
+
+      const finalLyrics = lines.join('\n').trim();
+      if (extractedTitle) {
+        state.songTitle = extractedTitle;
+        document.getElementById('songTitleInput').value = extractedTitle;
+      }
+      state.lyrics = finalLyrics;
+      document.getElementById('lyricsTextarea').value = finalLyrics;
+      updateLyricsStats();
+      saveDraft();
+      updatePrompts();
+      showToast(extractedTitle
+        ? `📥 제목('${extractedTitle}')과 가사가 깔끔하게 정리되어 적용되었습니다!`
+        : '📥 가사가 깔끔하게 정리되어 적용되었습니다!'
+      );
+    }
+
+    /* =========================================================================
+       7. GEMINI API LYRICS & SMART TEMPLATE FALLBACK
+       ========================================================================= */
+    async function generateLyricsWithGemini() {
+      if (state.vocal === '연주곡/Instrumental' || state.language === '가사 없음') {
+        showToast('연주곡 모드에서는 가사가 필요하지 않습니다.');
+        return;
+      }
+
+      const apiKey = getApiKey();
+      if (!apiKey) {
+        showToast('🔑 먼저 Gemini API 키를 입력해주세요.');
+        openApiModal();
+        return;
+      }
+
+      const btn = document.getElementById('geminiLyricsBtn');
+      const icon = document.getElementById('geminiBtnIcon');
+      const text = document.getElementById('geminiBtnText');
+      btn.disabled = true;
+      icon.textContent = '⏳';
+      text.textContent = 'AI 작사 중...';
+
+      try {
+        const prompt = buildExternalAiLyricPrompt();
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: { temperature: 0.85 }
+            })
+          }
+        );
+
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          throw new Error(errData?.error?.message || `API 오류 (${res.status})`);
+        }
+
+        const data = await res.json();
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        if (!rawText) throw new Error('빈 응답이 반환되었습니다.');
+
+        applyCleanedLyrics(rawText);
+        showToast('✨ Gemini AI가 가사를 완성했습니다!');
+      } catch (err) {
+        console.error(err);
+        showToast(`⚠️ AI 작사 실패: ${err.message}`);
+      } finally {
+        btn.disabled = false;
+        icon.textContent = '✨';
+        text.textContent = 'Gemini AI 작사';
+      }
+    }
+
+    function generateSmartTemplateLyrics() {
+      if (state.vocal === '연주곡/Instrumental' || state.language === '가사 없음') {
+        showToast('연주곡 모드에서는 가사가 필요하지 않습니다.');
+        return;
+      }
+
+      const topic = state.topic.trim() || '빛나는 우리의 밤';
+      const kws = state.keywords.split(',').map(s => s.trim()).filter(Boolean);
+      const k1 = kws[0] || '별빛';
+      const k2 = kws[1] || '심장박동';
+      const k3 = kws[2] || '리듬';
+      const story = state.story.trim() || `${topic} 속에서 피어나는 우리만의 이야기`;
+      const echo1 = state.backingVocal ? ' (oh, right now)' : '';
+      const echo2 = state.backingVocal ? ` (${k1}처럼)` : '';
+      const ts = (t) => state.timestamp ? `[${t}] ` : '';
+
+      const title = state.songTitle.trim() || (topic.length > 20 ? topic.slice(0, 20) : topic);
+      const lyrics = `${ts('0:00')}[Intro]
+(Atmospheric synth & gentle rhythm)
+
+${ts('0:18')}[Verse 1]
+창문 너머로 번지는 ${k1}의 조각들
+${story}
+조금씩 빨라지는 나의 ${k2}
+이 밤이 끝나지 않기를 바라
+
+${ts('0:45')}[Pre-Chorus]
+망설이던 시간은 뒤로 두고
+${k3}에 맞춰 한 걸음 더 가까이
+
+${ts('1:00')}[Chorus]
+${topic}, 눈부시게 빛나고 있어${echo1}
+숨 막힐 듯 설레는 이 ${k2} 소리${echo2}
+지금 이 순간, 우리 둘만의 무대
+
+${ts('1:35')}[Verse 2]
+바람에 흩날리는 작은 속삭임
+${k1}과 ${k3}이 만나 노래가 될 때
+어제의 걱정은 모두 지워버려
+
+${ts('2:05')}[Bridge]
+잠시 멈춰 서서 숨을 고르면
+가장 선명하게 들려오는 너의 목소리
+
+${ts('2:25')}[Chorus]
+${topic}, 눈부시게 빛나고 있어${echo1}
+숨 막힐 듯 설레는 이 ${k2} 소리${echo2}
+영원히 끝나지 않을 우리의 노래
+
+${ts('2:50')}[Outro]
+(Gentle fade out)
+${k1} 아래, ${topic}`;
+
+      state.songTitle = title;
+      state.lyrics = lyrics;
+      document.getElementById('songTitleInput').value = title;
+      document.getElementById('lyricsTextarea').value = lyrics;
+      updateLyricsStats();
+      saveDraft();
+      updatePrompts();
+      showToast('⚡ 오프라인 스마트 템플릿 초안이 생성되었습니다.');
+    }
+
+    /* =========================================================================
+       8. LIVE GOOGLE FLOW MUSIC PROMPT BUILDER
+       ========================================================================= */
+    function buildFlowMusicPrompt() {
+      const genreEns = state.genres.map(id => (GENRE_OPTIONS.find(g => g.id === id)?.en || id));
+      const genreStr = genreEns.length === 2 ? `${genreEns[0]} x ${genreEns[1]} Fusion` : (genreEns[0] || 'Pop');
+
+      const moodEns = state.moods.map(id => (MOOD_OPTIONS.find(m => m.id === id)?.en || id));
+      const moodStr = moodEns.length ? moodEns.join(', ') : 'Emotional & Modern';
+
+      const instEns = state.instruments.map(id => (INSTRUMENT_OPTIONS.find(i => i.id === id)?.en || id));
+      const instStr = instEns.length ? instEns.join(', ') : 'Genre-standard studio arrangement';
+
+      const vocalObj = VOCAL_OPTIONS.find(v => v.id === state.vocal) || VOCAL_OPTIONS[0];
+      const timbreEns = state.timbres.map(id => (TIMBRE_OPTIONS.find(t => t.id === id)?.en || id));
+      const langObj = LANGUAGE_OPTIONS.find(l => l.id === state.language) || LANGUAGE_OPTIONS[0];
+      const structObj = STRUCTURE_OPTIONS.find(s => s.id === state.structure) || STRUCTURE_OPTIONS[0];
+
+      const isInstrumental = state.vocal === '연주곡/Instrumental' || state.language === '가사 없음';
+
+      const lines = [];
+      lines.push(`[Style & Production]`);
+      lines.push(`Genre: ${genreStr}`);
+      lines.push(`Mood: ${moodStr}`);
+      lines.push(`Tempo: ${state.bpm} BPM`);
+      lines.push(`Instruments: ${instStr}`);
+
+      if (isInstrumental) {
+        lines.push(`Vocal: Instrumental Only (No Vocals)`);
+      } else {
+        const timbrePart = timbreEns.length ? ` — ${timbreEns.join(', ')}` : '';
+        lines.push(`Vocal: ${vocalObj.en}${timbrePart}`);
+        lines.push(`Language: ${langObj.en}`);
+      }
+
+      lines.push(`Duration: ~${state.length}`);
+      lines.push(`Structure: ${structObj.desc}`);
+
+      const cues = [];
+      if (state.backingVocal && !isInstrumental) {
+        cues.push('Use lush backing vocals & echo harmonies on parenthesized lines in Chorus');
+      }
+      if (state.timestamp) {
+        cues.push('Follow dynamic timestamp progression across sections');
+      }
+      if (cues.length) {
+        lines.push(`Direction: ${cues.join('; ')}`);
+      }
+
+      if (state.songTitle.trim()) {
+        lines.push('');
+        lines.push(`[Title] ${state.songTitle.trim()}`);
+      }
+
+      if (!isInstrumental && state.lyrics.trim()) {
+        lines.push('');
+        lines.push(`[Lyrics]`);
+        lines.push(state.lyrics.trim());
+      } else if (isInstrumental && state.topic.trim()) {
+        lines.push('');
+        lines.push(`[Theme] ${state.topic.trim()}`);
+      }
+
+      if (state.extraRequest.trim()) {
+        lines.push('');
+        lines.push(`[Additional Request]`);
+        lines.push(state.extraRequest.trim());
+      }
+
+      return lines.join('\n');
+    }
+
+    function updatePrompts() {
+      const flowText = buildFlowMusicPrompt();
+      document.getElementById('promptOutput').value = flowText;
+      document.getElementById('promptCharCount').textContent = `${flowText.length}자`;
+
+      const previewBox = document.getElementById('externalPromptPreviewBox');
+      if (previewBox && !previewBox.classList.contains('hidden')) {
+        document.getElementById('externalPromptPreviewText').value = buildExternalAiLyricPrompt();
+      }
+    }
+
+    /* =========================================================================
+       9. CLIPBOARD & FLOW MUSIC ACTIONS
+       ========================================================================= */
+    function copyTextSafe(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        return true;
+      } catch {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text);
+          return true;
+        }
+        return false;
+      }
+    }
+
+    function copyPromptOnly() {
+      const text = document.getElementById('promptOutput').value;
+      if (copyTextSafe(text)) {
+        showToast('📋 Flow Music 프롬프트가 복사되었습니다!');
+      } else {
+        showToast('복사에 실패했습니다.');
+      }
+    }
+
+    function copyAndOpenFlow(customText) {
+      const text = typeof customText === 'string' ? customText : document.getElementById('promptOutput').value;
+      copyTextSafe(text);
+      showToast('🚀 복사 완료! Google Flow Music을 엽니다...');
+      setTimeout(() => {
+        window.open('https://www.flowmusic.app', '_blank', 'noopener,noreferrer');
+      }, 220);
+    }
+
+    /* =========================================================================
+       10. LIBRARY (보관함) & DRAFT
+       ========================================================================= */
+    function getLibrary() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.LIBRARY) || '[]'); }
+      catch { return []; }
+    }
+
+    function setLibrary(items) {
+      localStorage.setItem(STORAGE_KEYS.LIBRARY, JSON.stringify(items));
+      renderLibrary();
+    }
+
+    function saveToLibrary() {
+      const items = getLibrary();
+      const title = state.songTitle.trim() || state.topic.trim() || '무제 트랙';
+      items.unshift({
+        id: Date.now().toString(),
+        timestamp: new Date().toLocaleString('ko-KR', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
+        title,
+        genres: [...state.genres],
+        prompt: buildFlowMusicPrompt(),
+        snapshot: JSON.parse(JSON.stringify(state))
+      });
+      setLibrary(items);
+      showToast(`💾 '${title}'이(가) 보관함에 저장되었습니다.`);
+    }
+
+    function renderLibrary() {
+      const items = getLibrary();
+      document.getElementById('libraryCountBadge').textContent = items.length;
+      const list = document.getElementById('libraryList');
+
+      if (items.length === 0) {
+        list.innerHTML = `<p class="text-xs text-gray-500 text-center py-6">저장된 프로젝트가 없습니다.<br/>「보관함에 저장」을 눌러 보관해 보세요.</p>`;
+        return;
+      }
+
+      list.innerHTML = items.map(item => `
+        <div class="p-3 rounded-xl bg-obsidian border border-borderDark hover:border-accentViolet/40 transition-colors space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-white truncate">${escapeHtml(item.title)}</div>
+              <div class="text-[10px] text-gray-500 mt-0.5">${item.timestamp}</div>
+            </div>
+            <div class="flex flex-wrap gap-1 justify-end">
+              ${(item.genres || []).map(g => `<span class="px-1.5 py-0.5 rounded bg-accentCyan/15 text-cyan-300 text-[10px] font-semibold">${escapeHtml(g)}</span>`).join('')}
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 pt-1">
+            <button onclick="loadFromLibrary('${item.id}')" class="flex-1 py-1.5 px-2 rounded-lg bg-surface hover:bg-surfaceHover border border-borderDark text-[11px] font-semibold text-gray-200 transition-colors">불러오기</button>
+            <button onclick="copyLibraryItem('${item.id}')" class="py-1.5 px-2.5 rounded-lg bg-accentViolet/20 hover:bg-accentViolet/30 text-violet-200 text-[11px] font-semibold transition-colors">복사</button>
+            <button onclick="deleteLibraryItem('${item.id}')" class="py-1.5 px-2 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-[11px] font-semibold transition-colors">삭제</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function loadFromLibrary(id) {
+      const item = getLibrary().find(i => i.id === id);
+      if (!item || !item.snapshot) return;
+      state = { ...state, ...item.snapshot };
+      renderAllControls();
+      saveDraft();
+      updatePrompts();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast(`📂 '${item.title}'을(를) 불러왔습니다.`);
+    }
+
+    function copyLibraryItem(id) {
+      const item = getLibrary().find(i => i.id === id);
+      if (item && copyTextSafe(item.prompt)) {
+        showToast(`📋 '${item.title}' 프롬프트가 복사되었습니다.`);
+      }
+    }
+
+    function deleteLibraryItem(id) {
+      setLibrary(getLibrary().filter(i => i.id !== id));
+      showToast('보관함에서 삭제되었습니다.');
+    }
+
+    function saveDraft() {
+      try { localStorage.setItem(STORAGE_KEYS.DRAFT, JSON.stringify(state)); } catch {}
+    }
+
+    function loadDraft() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.DRAFT) || 'null');
+        if (saved) state = { ...state, ...saved };
+      } catch {}
+    }
+
+    /* =========================================================================
+       11. API KEY MODAL
+       ========================================================================= */
+    function getApiKey() { return localStorage.getItem(STORAGE_KEYS.API_KEY) || ''; }
+
+    function updateApiStatusDot() {
+      const dot = document.getElementById('apiStatusDot');
+      dot.className = getApiKey()
+        ? 'w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34D399]'
+        : 'w-2 h-2 rounded-full bg-amber-400';
+    }
+
+    function openApiModal() {
+      document.getElementById('apiKeyInput').value = getApiKey();
+      document.getElementById('apiModal').classList.remove('hidden');
+    }
+
+    function closeApiModal() { document.getElementById('apiModal').classList.add('hidden'); }
+
+    function toggleApiKeyVisibility() {
+      const input = document.getElementById('apiKeyInput');
+      const btn = document.getElementById('toggleApiVisBtn');
+      const isPwd = input.type === 'password';
+      input.type = isPwd ? 'text' : 'password';
+      btn.textContent = isPwd ? '숨김' : '보기';
+    }
+
+    function saveApiKey() {
+      const key = document.getElementById('apiKeyInput').value.trim();
+      if (!key) { showToast('API 키를 입력해주세요.'); return; }
+      localStorage.setItem(STORAGE_KEYS.API_KEY, key);
+      updateApiStatusDot();
+      closeApiModal();
+      showToast('✅ Gemini API 키가 이 기기에 저장되었습니다.');
+    }
+
+    function deleteApiKey() {
+      localStorage.removeItem(STORAGE_KEYS.API_KEY);
+      document.getElementById('apiKeyInput').value = '';
+      updateApiStatusDot();
+      closeApiModal();
+      showToast('API 키가 삭제되었습니다.');
+    }
+
+    /* =========================================================================
+       12. PWA SETUP (DATA-URL MANIFEST, INSTALL PROMPT, DEPLOY KIT)
+       ========================================================================= */
+    function generateAppIconDataUrl(size) {
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+
+      const grad = ctx.createLinearGradient(0, 0, size, size);
+      grad.addColorStop(0, '#7C3AED');
+      grad.addColorStop(1, '#06B6D4');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, size, size);
+
+      const pad = size * 0.08;
+      ctx.fillStyle = '#0B0D12';
+      ctx.beginPath();
+      ctx.roundRect(pad, pad, size - pad * 2, size - pad * 2, size * 0.18);
+      ctx.fill();
+
+      const bars = [0.28, 0.55, 0.72, 0.45, 0.24];
+      const barW = size * 0.075;
+      const gap = size * 0.055;
+      let x = (size - (bars.length * barW + (bars.length - 1) * gap)) / 2;
+
+      ctx.fillStyle = grad;
+      bars.forEach(r => {
+        const h = size * r * 0.72;
+        ctx.beginPath();
+        ctx.roundRect(x, (size - h) / 2, barW, h, barW / 2);
+        ctx.fill();
+        x += barW + gap;
+      });
+
+      return canvas.toDataURL('image/png');
+    }
+
+    function initPwaAssets() {
+      try {
+        const icon192 = generateAppIconDataUrl(192);
+        const icon512 = generateAppIconDataUrl(512);
+
+        const appleLink = document.createElement('link');
+        appleLink.rel = 'apple-touch-icon';
+        appleLink.href = icon192;
+        document.head.appendChild(appleLink);
+
+        const manifest = {
+          name: '플로우 작사실 — Flow Lyric & Music Studio',
+          short_name: '플로우 작사실',
+          description: '주제 → 가사 → 사운드 → Google Flow Music 프롬프트 스튜디오',
+          start_url: './',
+          display: 'standalone',
+          background_color: '#0B0D12',
+          theme_color: '#0B0D12',
+          icons: [
+            { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+            { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+          ]
+        };
+
+        if (!document.querySelector('link[rel="manifest"]')) {
+          const manifestLink = document.createElement('link');
+          manifestLink.rel = 'manifest';
+          manifestLink.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
+          document.head.appendChild(manifestLink);
+        }
+      } catch (e) {
+        console.warn('PWA asset init skipped:', e);
+      }
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPwaPrompt = e;
+      });
+
+      window.addEventListener('appinstalled', () => {
+        isPwaInstalled = true;
+        deferredPwaPrompt = null;
+        document.getElementById('pwaInstallIcon').textContent = '✅';
+        document.getElementById('pwaInstallBtnText').textContent = '설치됨';
+        showToast('🎉 플로우 작사실 앱이 설치되었습니다!');
+      });
+    }
+
+    function registerServiceWorker() {
+      if (!('serviceWorker' in navigator)) return;
+      navigator.serviceWorker.register('./sw.js').catch((e) => {
+        console.warn('Service worker registration skipped:', e);
+      });
+    }
+
+    async function handlePwaInstallClick() {
+      if (isPwaInstalled) {
+        showToast('✅ 이미 앱이 설치되어 있습니다.');
+        return;
+      }
+      if (deferredPwaPrompt) {
+        deferredPwaPrompt.prompt();
+        const { outcome } = await deferredPwaPrompt.userChoice;
+        if (outcome === 'accepted') deferredPwaPrompt = null;
+      } else {
+        document.getElementById('pwaModal').classList.remove('hidden');
+      }
+    }
+
+    function closePwaModal() { document.getElementById('pwaModal').classList.add('hidden'); }
+
+    function downloadManifestFile() {
+      const manifest = {
+        name: '플로우 작사실 — Flow Lyric & Music Studio',
+        short_name: '플로우 작사실',
+        description: '주제 → 가사 → 사운드 → Google Flow Music 프롬프트 스튜디오',
+        start_url: './index.html',
+        display: 'standalone',
+        background_color: '#0B0D12',
+        theme_color: '#0B0D12',
+        icons: [
+          { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'icon-512.png', sizes: '512x512', type: 'image/png' }
+        ]
+      };
+      triggerDownload(new Blob([JSON.stringify(manifest, null, 2)], { type: 'application/json' }), 'manifest.json');
+      showToast('⬇️ manifest.json 다운로드 완료');
+    }
+
+    function downloadSwFile() {
+      const sw = `const CACHE_NAME = 'flow-lyric-studio-v1';
+const ASSETS = ['./', './index.html', './manifest.json'];
+
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(ASSETS)));
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+
+self.addEventListener('fetch', (e) => {
+  if (e.request.method !== 'GET') return;
+  e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+});
+`;
+      triggerDownload(new Blob([sw], { type: 'application/javascript' }), 'sw.js');
+      showToast('⬇️ sw.js 다운로드 완료');
+    }
+
+    /* =========================================================================
+       13. UTILITIES
+       ========================================================================= */
+    function triggerDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function showToast(msg) {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = 'toast-enter px-4 py-2.5 rounded-xl bg-surface border border-accentViolet/50 text-white text-xs sm:text-sm font-semibold shadow-2xl whitespace-nowrap';
+      el.textContent = msg;
+      container.innerHTML = '';
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 250);
+      }, 2600);
+    }
+
+    function escapeHtml(str) {
+      return (str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+  </script>
+</body>
+</html>
