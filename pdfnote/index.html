@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2563eb">
+<title>PDF 필기 노트</title>
+<link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+
+<!-- ===== 홈 ===== -->
+<main id="home" class="screen">
+  <div class="home-wrap">
+    <h1 class="home-title">PDF 필기 노트</h1>
+    <label class="open-big" title="기기에서 PDF 파일을 골라 엽니다">
+      <input id="fileInput" type="file" accept="application/pdf,.pdf" hidden>
+      <span class="open-icon" aria-hidden="true">📄</span>
+      <span>PDF 열기</span>
+    </label>
+
+    <section class="recent">
+      <div class="recent-head">
+        <h2>최근 문서</h2>
+        <button id="themeBtn" type="button" class="btn ghost" title="화면 밝기 테마 바꾸기">🌓 테마</button>
+      </div>
+      <p id="recentEmpty" class="muted">아직 연 문서가 없습니다. 위의 "PDF 열기"를 눌러 시작하세요.</p>
+      <ul id="recentList" class="recent-list"></ul>
+    </section>
+
+    <p class="notice">ⓘ 데이터는 이 기기에만 저장됩니다. 주기적으로 백업하세요.</p>
+  </div>
+</main>
+
+<!-- ===== 읽기 화면 ===== -->
+<section id="reader" class="screen" hidden>
+  <header id="toolbar" class="toolbar">
+    <button id="backBtn" type="button" class="btn" title="홈으로 (최근 문서 목록)">←</button>
+    <button id="panelBtn" type="button" class="btn" title="썸네일 패널 열기/닫기">▤</button>
+    <span id="docTitle" class="doc-title"></span>
+    <button id="pageIndicator" type="button" class="btn page-ind" title="눌러서 페이지 번호로 바로 이동 (G)">– / –</button>
+    <input id="pageInput" type="number" inputmode="numeric" min="1" class="page-input" title="이동할 페이지 번호 입력 후 Enter" hidden>
+    <button id="zoomOut" type="button" class="btn" title="축소 (Ctrl + -)">－</button>
+    <button id="zoomLabel" type="button" class="btn zoom-label" title="폭 맞춤으로 되돌리기">100%</button>
+    <button id="zoomIn" type="button" class="btn" title="확대 (Ctrl + +)">＋</button>
+    <button id="undoBtn" type="button" class="btn" title="실행 취소 (Ctrl + Z)" disabled>↶</button>
+    <button id="redoBtn" type="button" class="btn" title="다시 실행 (Ctrl + Y)" disabled>↷</button>
+    <span id="saveStatus" class="save-status" title="필기는 자동으로 이 기기에 저장됩니다">저장됨 ✓</span>
+  </header>
+
+  <div class="reader-body">
+    <aside id="panel" class="panel" hidden>
+      <div class="panel-head">썸네일</div>
+      <div id="thumbList" class="thumb-list"></div>
+    </aside>
+
+    <div class="view-wrap">
+      <div id="scroller" class="scroller">
+        <div id="pages" class="pages"></div>
+      </div>
+      <div id="fastTrack" class="fast-track" title="끌어서 빠르게 페이지 이동">
+        <div id="fastThumb" class="fast-thumb"></div>
+      </div>
+      <div id="fastBubble" class="fast-bubble" hidden></div>
+
+      <!-- 엄지 도구 -->
+      <div id="dock" class="dock">
+        <button type="button" class="tool" data-tool="hand" title="보기·스크롤 (V)">✋</button>
+        <button type="button" class="tool" data-tool="pen" title="펜 (P)">✒️</button>
+        <button type="button" class="tool" data-tool="hl" title="형광펜 (H)">🖍️</button>
+        <button type="button" class="tool" data-tool="eraser" title="지우개 (E) — 한 번 더 누르면 선 단위/부분 지우기 전환">🧽</button>
+        <button type="button" class="tool" data-tool="lasso" title="올가미 선택 (L) — 감싸서 이동·삭제">➰</button>
+        <button type="button" class="tool" data-tool="text" title="메모 (T) — 페이지를 누른 곳에 메모">📝</button>
+        <button id="optBtn" type="button" class="tool opt" title="색상·굵기·설정"><span id="optSwatch" class="swatch"></span></button>
+      </div>
+
+      <!-- 도구 옵션 -->
+      <div id="opts" class="opts" hidden>
+        <div class="opt-row" id="colorRow"></div>
+        <div class="opt-row" id="sizeRow"></div>
+        <div class="opt-row" id="eraserRow">
+          <button type="button" class="chip" data-eraser="stroke" title="닿은 선 전체를 지웁니다">선 단위</button>
+          <button type="button" class="chip" data-eraser="part" title="닿은 부분만 지웁니다">부분</button>
+        </div>
+        <label class="opt-check" title="켜면 손가락은 스크롤·확대만 하고 펜으로만 필기합니다(손바닥 인식 방지)">
+          <input id="penOnly" type="checkbox"> 펜으로만 필기
+        </label>
+        <div class="opt-row">
+          <span class="opt-label">도구 위치</span>
+          <button type="button" class="chip" data-side="left" title="엄지 도구를 왼쪽 아래에">왼쪽</button>
+          <button type="button" class="chip" data-side="right" title="엄지 도구를 오른쪽 아래에">오른쪽</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 메모 입력 -->
+<div id="memoDlg" class="modal" hidden>
+  <div class="modal-card" role="dialog" aria-label="메모">
+    <textarea id="memoText" rows="5" placeholder="메모 내용을 입력하세요"></textarea>
+    <div class="modal-btns">
+      <button id="memoDel" type="button" class="btn danger" title="이 메모 삭제">삭제</button>
+      <span style="flex:1"></span>
+      <button id="memoCancel" type="button" class="btn" title="저장하지 않고 닫기">취소</button>
+      <button id="memoOk" type="button" class="btn primary" title="메모 저장 (Ctrl + Enter)">저장</button>
+    </div>
+  </div>
+</div>
+
+<div id="loading" class="loading" hidden><div class="spinner"></div><span id="loadingText">여는 중…</span></div>
+<div id="toast" class="toast" hidden></div>
+<div id="debug" class="debug" hidden></div>
+
+<script type="module" src="./js/app.js"></script>
+</body>
+</html>
