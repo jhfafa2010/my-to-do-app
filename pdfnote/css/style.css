@@ -173,3 +173,50 @@ body { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
   .opts, .opts.right { left: 50%; right: auto; transform: translateX(-50%); bottom: 84px; }
 }
 @media (max-width: 900px) { .save-status { min-width: 0; font-size: 12px; } }
+
+/* ===== 4단계: 찾기 · 내보내기 · 설치 ===== */
+.small { font-size: 13px; }
+.install-bar { display: flex; align-items: center; gap: 8px; margin: 10px 20px 0; padding: 10px 12px;
+  background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 0 12px 12px 0; }
+.install-text { flex: 1; font-size: 15px; }
+.install-text div { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.backup { margin-top: 28px; }
+.backup h2 { font-size: 17px; margin: 0 0 10px; }
+.backup-btns { display: flex; gap: 10px; flex-wrap: wrap; }
+.file-btn { display: inline-flex; align-items: center; }
+.recent-cover.nofile { flex-direction: column; gap: 6px; font-size: 13px; color: var(--muted); text-align: center; padding: 8px; }
+
+.panel { width: 228px; }
+.tabs { display: flex; border-bottom: 1px solid var(--line); flex: none; }
+.tab { flex: 1; height: 44px; border: 0; background: transparent; font-size: 18px; cursor: pointer; color: var(--text); }
+.tab.active { box-shadow: inset 0 -3px 0 var(--accent); background: var(--accent-bg); }
+.tab-body { flex: 1; min-height: 0; overflow-y: auto; }
+.thumb-list { padding: 10px 18px 20px; }
+.list { padding: 6px 8px 20px; }
+.search-body { display: flex; flex-direction: column; padding: 8px; }
+.search-body .list { padding: 6px 0 20px; flex: 1; overflow-y: auto; }
+.search-input { height: 44px; font-size: 16px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text); }
+.search-status { font-size: 12px; color: var(--muted); padding: 6px 2px 0; min-height: 20px; }
+.res, .toc, .bm-go { all: unset; box-sizing: border-box; display: block; width: 100%; padding: 9px 10px; border-radius: 8px; cursor: pointer; font-size: 14px; min-height: 44px; }
+.res:hover, .toc:hover, .bm-go:hover { background: var(--accent-bg); }
+.toc:disabled { color: var(--muted); cursor: default; }
+.res-page { display: block; font-size: 12px; font-weight: 600; color: var(--accent); }
+.res-snip { display: block; color: var(--text); word-break: break-all; }
+.res-snip mark { background: #fde047; color: #111; border-radius: 2px; }
+.bm { display: flex; align-items: center; gap: 2px; }
+.bm-go { flex: 1; min-width: 0; }
+.bm-name { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bm-page { display: block; font-size: 12px; color: var(--muted); }
+.bm-btn { width: 40px; height: 40px; border: 0; background: transparent; border-radius: 8px; cursor: pointer; color: var(--muted); font-size: 16px; flex: none; }
+.empty-note { font-size: 13px; color: var(--muted); padding: 10px 6px; line-height: 1.6; }
+#bmBtn.on { color: #d97706; border-color: #d97706; }
+.page .hit { position: absolute; background: rgba(250, 204, 21, .45); mix-blend-mode: multiply; pointer-events: none; z-index: 1; border-radius: 2px; }
+
+.modal-title { margin: 0; font-size: 18px; }
+.modal-text { margin: 0; font-size: 14px; line-height: 1.6; color: var(--muted); }
+.modal-col { display: flex; flex-direction: column; gap: 8px; }
+.modal-col .btn { height: 52px; font-size: 16px; }
+
+@media (max-width: 900px) {
+  #zoomOut, #zoomIn { display: none; }
+}

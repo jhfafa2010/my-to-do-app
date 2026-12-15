@@ -1,5 +1,7 @@
 // 화면 전환 · 파일 열기 · 최근 문서 · 보기 상태 기억
-import { dbGet, dbPut, dbAll, deleteDocument, makeDocId, saveLocal, loadLocal } from './db.js';
+import { APP_ID, dbGet, dbPut, dbAll, dbKeys, deleteDocument, makeDocId, saveLocal, loadLocal } from './db.js';
+import { Search, Bookmarks, buildOutline, renderInkedList } from './find.js';
+import { exportAnnotatedPdf, exportBackup, importBackup, download, BIG_FILE } from './export.js';
 import { Viewer, loadPdf } from './viewer.js';
 import { Thumbnails, FastScrollbar, bindPageJump } from './nav.js';
 import { Ink, PEN_COLORS, HL_COLORS, PEN_SIZES, HL_SIZES } from './ink.js';
@@ -7,7 +9,7 @@ import { Ink, PEN_COLORS, HL_COLORS, PEN_SIZES, HL_SIZES } from './ink.js';
 const $ = (id) => document.getElementById(id);
 const DEBUG = /debug/.test(location.hash);
 const settings = Object.assign({
-  theme: 'auto', panelOpen: true,
+  theme: 'auto', panelOpen: true, panelTab: 'thumbs',
   tool: 'hand', penColor: PEN_COLORS[0], hlColor: HL_COLORS[0], penSize: 1, hlSize: 1,
   eraserMode: 'stroke', penOnly: false, dockSide: 'left',
 }, loadLocal('settings', {}));
@@ -39,7 +41,7 @@ function toast(msg, ms = 2200) {
 function loading(on, text = '여는 중…') { $('loading').hidden = !on; $('loadingText').textContent = text; }
 
 // ---------- 뷰어 ----------
-let currentDoc = null;
+let currentDoc = null, currentBlob = null;
 let openedAt = 0, firstPageMs = 0;
 
 const viewer = new Viewer({
@@ -48,6 +50,7 @@ const viewer = new Viewer({
   onPageChange: (p) => {
     $('pageIndicator').textContent = `${p} / ${viewer.sizes.length}`;
     thumbs.setCurrent(p);
+    updateBmBtn();
     rememberView();
   },
   onZoomChange: (z) => { $('zoomLabel').textContent = Math.round(z * 100) + '%'; rememberView(); },
@@ -59,7 +62,7 @@ const viewer = new Viewer({
     }
     if (p === 1 && currentDoc && !currentDoc.cover) saveCover(canvas);
   },
-  onViewCreated: (v) => ink.attach(v),
+  onViewCreated: (v) => { ink.attach(v); search.decorate(v); },
   onViewRendered: (v) => ink.render(v),
   onViewReleased: (v) => ink.detach(v),
   tapEnabled: () => settings.tool === 'hand',
@@ -71,10 +74,12 @@ const ink = new Ink({
     el.className = 'save-status ' + st;
     el.textContent = st === 'saving' ? '저장 중…' : st === 'error' ? '저장 실패 ⚠' : '저장됨 ✓';
   },
-  onInkPagesChange: (set) => thumbs.setInked(set),
+  onInkPagesChange: (set) => { thumbs.setInked(set); if (settings.panelTab === 'ink') renderInkedList($('inkList'), ink, viewer); },
   onUndoChange: (u, r) => { $('undoBtn').disabled = !u; $('redoBtn').disabled = !r; },
   openMemo: (text) => openMemoDialog(text),
 });
+const search = new Search({ viewer, listEl: $('searchList'), inputEl: $('searchInput'), statusEl: $('searchStatus') });
+const bookmarks = new Bookmarks({ listEl: $('bmList'), viewer, onChange: () => updateBmBtn() });
 const thumbs = new Thumbnails({ listEl: $('thumbList'), viewer, onPick: (p) => viewer.goTo(p) });
 new FastScrollbar({ trackEl: $('fastTrack'), thumbEl: $('fastThumb'), bubbleEl: $('fastBubble'), viewer });
 const jump = bindPageJump({ indicatorBtn: $('pageIndicator'), inputEl: $('pageInput'), viewer });
@@ -86,8 +91,71 @@ $('panelBtn').addEventListener('click', () => {
   settings.panelOpen = $('panel').hidden;
   saveSettings();
   $('panel').hidden = !settings.panelOpen;
-  if (settings.panelOpen) { thumbs.activate(); thumbs.setCurrent(viewer.current); }
+  if (settings.panelOpen) showTab(settings.panelTab);
 });
+
+// ---------- 패널 탭 ----------
+let tocBuiltFor = null;
+function showTab(tab) {
+  settings.panelTab = tab; saveSettings();
+  document.querySelectorAll('#panel .tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
+  document.querySelectorAll('#panel .tab-body').forEach((b) => { b.hidden = b.dataset.body !== tab; });
+  if (tab === 'thumbs') { thumbs.activate(); thumbs.setCurrent(viewer.current); }
+  if (tab === 'toc' && viewer.pdf && tocBuiltFor !== viewer.pdf) { tocBuiltFor = viewer.pdf; buildOutline(viewer.pdf, $('tocList'), viewer); }
+  if (tab === 'ink') renderInkedList($('inkList'), ink, viewer);
+  if (tab === 'search') setTimeout(() => $('searchInput').focus(), 30);
+}
+document.querySelectorAll('#panel .tab').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
+function openSearch() {
+  $('panel').hidden = false; settings.panelOpen = true;
+  showTab('search');
+}
+$('searchBtn').addEventListener('click', openSearch);
+
+// ---------- 북마크 ----------
+function updateBmBtn() {
+  const on = bookmarks.has(viewer.current);
+  $('bmBtn').textContent = on ? '★' : '☆';
+  $('bmBtn').classList.toggle('on', on);
+}
+$('bmBtn').addEventListener('click', async () => {
+  await bookmarks.toggle(viewer.current);
+  toast(bookmarks.has(viewer.current) ? `${viewer.current}쪽을 북마크했습니다` : '북마크를 해제했습니다');
+});
+
+// ---------- 필기 포함 PDF 저장 ----------
+$('exportBtn').addEventListener('click', () => {
+  if (!currentDoc || !viewer.pdf) return;
+  const pages = ink.inkPages();
+  if (!pages.length) return toast('아직 필기가 없습니다. 필기한 뒤 저장해 주세요.');
+  const big = (currentBlob?.size || 0) > BIG_FILE;
+  $('exportInfo').textContent = big
+    ? `이 PDF는 ${fmtSize(currentBlob.size)}로 큽니다. 전체 저장은 태블릿 메모리가 부족해 실패할 수 있어, 필기한 ${pages.length}쪽만 모아 저장하기를 권장합니다.`
+    : `필기가 있는 페이지는 ${pages.length}쪽입니다. 원본 PDF는 바뀌지 않고 새 파일로 저장됩니다.`;
+  const inkedBtn = $('expInked'), allBtn = $('expAll'), box = $('exportBtns');
+  inkedBtn.textContent = `필기한 페이지만 저장 (${pages.length}쪽)${big ? ' — 권장' : ''}`;
+  allBtn.textContent = `전체 페이지 저장 (${viewer.sizes.length}쪽)${big ? '' : ' — 권장'}`;
+  inkedBtn.classList.toggle('primary', big); allBtn.classList.toggle('primary', !big);
+  if (big) box.prepend(inkedBtn); else box.prepend(allBtn);
+  $('exportDlg').hidden = false;
+});
+$('expCancel').addEventListener('click', () => { $('exportDlg').hidden = true; });
+$('expInked').addEventListener('click', () => runExport(true));
+$('expAll').addEventListener('click', () => runExport(false));
+async function runExport(onlyInked) {
+  $('exportDlg').hidden = true;
+  await ink.flushNow();
+  loading(true, '준비 중…');
+  try {
+    const blob = await exportAnnotatedPdf({ blob: currentBlob, pdfjsDoc: viewer.pdf, ink, onlyInked, progress: (t) => { $('loadingText').textContent = t; } });
+    const base = currentDoc.name.replace(/\.pdf$/i, '');
+    download(blob, `${base}-${onlyInked ? '필기페이지' : '필기'}.pdf`);
+    toast(`저장했습니다 (${fmtSize(blob.size)})`, 3000);
+  } catch (err) {
+    console.error(err);
+    toast(onlyInked ? 'PDF를 만들지 못했습니다: ' + (err?.message || '') : '메모리가 부족해 전체 저장에 실패했을 수 있습니다. "필기한 페이지만 저장"을 이용해 주세요.', 6000);
+  } finally { loading(false); }
+}
 $('backBtn').addEventListener('click', () => closeReader());
 
 // 표지 썸네일(최근 문서 목록용)
@@ -149,7 +217,9 @@ async function openRecent(id) {
     const blob = await dbGet('files', id);
     if (!doc || !blob) {
       loading(false);
-      return toast('보관된 원본이 없습니다. "PDF 열기"로 같은 파일을 다시 고르면 필기가 그대로 붙습니다.', 4000);
+      toast(`원본이 이 기기에 없습니다. "${doc?.name || 'PDF'}" 파일을 골라 주세요. 같은 파일이면 필기가 그대로 붙습니다.`, 5000);
+      $('fileInput').click();
+      return;
     }
     await openBlob(blob, doc);
   } catch (err) {
@@ -161,18 +231,22 @@ async function openBlob(blob, doc) {
   const pdf = await loadPdf(blob, (wrong) => prompt(wrong ? '비밀번호가 틀렸습니다. 다시 입력하세요.' : '이 PDF는 비밀번호가 필요합니다.'));
   doc.pages = pdf.numPages;
   doc.lastOpened = Date.now();
-  currentDoc = doc;
+  currentDoc = doc; currentBlob = blob;
   await dbPut('docs', doc);
   showScreen('reader');
   $('docTitle').textContent = doc.name;
   $('panel').hidden = !settings.panelOpen;
   $('zoomLabel').textContent = Math.round((doc.zoom || 1) * 100) + '%';
   await ink.load(doc.id);
+  await bookmarks.load(doc.id);
+  search.reset(pdf);
   thumbs.setInked(new Set(ink.inkPages()));
   await viewer.open(pdf, { page: doc.lastPage || 1, zoom: doc.zoom || 1 });
   $('pageIndicator').textContent = `${viewer.current} / ${pdf.numPages}`;
   thumbs.build(pdf, viewer.sizes);
   thumbs.setCurrent(viewer.current);
+  updateBmBtn();
+  if (settings.panelOpen) showTab(settings.panelTab);
   loading(false);
   if (DEBUG) startDebugLoop();
 }
@@ -191,7 +265,8 @@ async function closeReader() {
   await ink.close();
   viewer.close();
   thumbs.clear();
-  currentDoc = null;
+  search.reset(null);
+  currentDoc = null; currentBlob = null; tocBuiltFor = null;
   $('reader').classList.remove('immersive');
   showScreen('home');
   renderRecent();
@@ -207,6 +282,7 @@ let coverUrls = [];
 async function renderRecent() {
   coverUrls.forEach((u) => URL.revokeObjectURL(u)); coverUrls = [];
   const docs = (await dbAll('docs')).sort((a, b) => (b.lastOpened || 0) - (a.lastOpened || 0));
+  const hasFile = new Set(await dbKeys('files'));
   const list = $('recentList');
   list.replaceChildren();
   $('recentEmpty').hidden = docs.length > 0;
@@ -217,7 +293,10 @@ async function renderRecent() {
     open.type = 'button'; open.className = 'recent-open'; open.title = `${d.name} 열기`;
     const cover = document.createElement('div');
     cover.className = 'recent-cover';
-    if (d.cover) {
+    if (!hasFile.has(d.id)) {
+      cover.classList.add('nofile');
+      cover.append(document.createTextNode('📄'), Object.assign(document.createElement('span'), { textContent: '원본 없음 · 눌러서 파일 다시 고르기' }));
+    } else if (d.cover) {
       const img = new Image(); img.alt = '';
       img.src = URL.createObjectURL(d.cover); coverUrls.push(img.src);
       cover.appendChild(img);
@@ -254,6 +333,8 @@ document.addEventListener('keydown', (e) => {
   if (!e.ctrlKey && !e.metaKey && !e.altKey && toolKeys[k]) { e.preventDefault(); selectTool(toolKeys[k]); return; }
   if (e.key === 'Delete' || e.key === 'Backspace') { if (ink.sel) { e.preventDefault(); ink.deleteSelection(); } return; }
   if (e.key === 'Escape') { ink.clearSelection(); $('opts').hidden = true; return; }
+  if ((e.ctrlKey || e.metaKey) && k === 'f') { e.preventDefault(); openSearch(); return; }
+  if (k === 'b' && !e.ctrlKey && !e.metaKey) { e.preventDefault(); $('bmBtn').click(); return; }
   if (k === 'g') { e.preventDefault(); jump.open(); }
   else if ((e.ctrlKey || e.metaKey) && (e.key === '=' || e.key === '+')) { e.preventDefault(); viewer.setZoom(viewer.zoom * 1.2); }
   else if ((e.ctrlKey || e.metaKey) && e.key === '-') { e.preventDefault(); viewer.setZoom(viewer.zoom / 1.2); }
@@ -363,5 +444,50 @@ function openMemoDialog(text) {
   });
 }
 
+// ---------- 백업 ----------
+$('backupBtn').addEventListener('click', async () => {
+  try {
+    await ink.flushNow();
+    const r = await exportBackup();
+    toast(`백업 파일을 내려받았습니다 (문서 ${r.docs}개 · 필기 페이지 ${r.pages}쪽 · 북마크 ${r.bookmarks}개)`, 4000);
+  } catch (e) { toast('백업에 실패했습니다: ' + (e?.message || ''), 4000); }
+});
+$('restoreInput').addEventListener('change', async (e) => {
+  const file = e.target.files?.[0];
+  e.target.value = '';
+  if (!file) return;
+  if (!confirm('백업을 가져올까요?\n같은 문서·페이지의 필기는 백업 내용으로 바뀝니다.')) return;
+  try {
+    const r = await importBackup(file);
+    Object.assign(settings, loadLocal('settings', {}));
+    applyTheme(); renderDock();
+    await renderRecent();
+    toast(`가져왔습니다 (문서 ${r.docs}개 · 필기 페이지 ${r.pages}쪽). 원본이 없는 문서는 눌러서 PDF를 다시 골라 주세요.`, 5000);
+  } catch (err) { toast(err?.message || '백업 파일을 읽을 수 없습니다', 4000); }
+});
+
+// ---------- 앱 설치 배너 ----------
+let deferredPrompt = null;
+const bar = $('installBar');
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent);
+const installHidden = () => { try { return localStorage.getItem(APP_ID + ':hideInstall') === '1'; } catch (e) { return false; } };
+function showInstallBar() { bar.hidden = isStandalone() || installHidden() || !/^https?:$/.test(location.protocol); }
+addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; showInstallBar(); });
+addEventListener('appinstalled', () => { deferredPrompt = null; bar.hidden = true; toast('설치했습니다. 홈 화면의 아이콘으로 여세요.'); });
+$('installBtn').addEventListener('click', async () => {
+  if (deferredPrompt) { deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; showInstallBar(); return; }
+  alert(isIOS()
+    ? '사파리 아래 공유 버튼 → "홈 화면에 추가"를 눌러 주세요.'
+    : '크롬 오른쪽 위 ⋮ → "앱 설치" 또는 "홈 화면에 추가" → "설치"를 눌러 주세요.\n(바로가기가 아니라 설치를 고르세요. 크롬 주소창에서 직접 연 경우에만 설치할 수 있어요.)');
+});
+$('installClose').addEventListener('click', () => { try { localStorage.setItem(APP_ID + ':hideInstall', '1'); } catch (e) {} bar.hidden = true; });
+showInstallBar();
+
+// ---------- 오프라인(서비스워커) ----------
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+}
+
 renderRecent();
-window.__pdfnote = { viewer, thumbs, ink };   // 시험용
+window.__pdfnote = { viewer, thumbs, ink, search, bookmarks };   // 시험용

@@ -1,7 +1,7 @@
 // 페이지 찾기: 썸네일 패널 · 빠른 스크롤바 · 페이지 번호 이동
 import { scheduler, clamp } from './viewer.js';
 
-const THUMB_W = 96;
+const THUMB_W = 160;
 
 // ---------- 썸네일 패널 (보이는 것만 지연 생성) ----------
 export class Thumbnails {

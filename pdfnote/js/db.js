@@ -83,3 +83,4 @@ export function saveLocal(name, value) {
 export function loadLocal(name, fallback) {
   try { const v = localStorage.getItem(KEY(name)); return v ? JSON.parse(v) : fallback; } catch (e) { return fallback; }
 }
+export const dbKeys = (store) => run(store, 'readonly', (s) => s.getAllKeys());

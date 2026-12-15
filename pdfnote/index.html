@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-180.png">
 <title>PDF 필기 노트</title>
 <link rel="stylesheet" href="./css/style.css">
 </head>
@@ -11,6 +14,11 @@
 
 <!-- ===== 홈 ===== -->
 <main id="home" class="screen">
+  <div id="installBar" class="install-bar" hidden>
+    <div class="install-text"><b>📲 홈 화면에 앱으로 설치</b><div>아이콘으로 바로 열고, 인터넷 없이도 실행돼요</div></div>
+    <button id="installBtn" type="button" class="btn primary" title="이 앱을 기기에 설치">설치</button>
+    <button id="installClose" type="button" class="btn ghost" aria-label="닫기" title="설치 안내 닫기">✕</button>
+  </div>
   <div class="home-wrap">
     <h1 class="home-title">PDF 필기 노트</h1>
     <label class="open-big" title="기기에서 PDF 파일을 골라 엽니다">
@@ -28,7 +36,18 @@
       <ul id="recentList" class="recent-list"></ul>
     </section>
 
-    <p class="notice">ⓘ 데이터는 이 기기에만 저장됩니다. 주기적으로 백업하세요.</p>
+    <section class="backup">
+      <h2>백업</h2>
+      <div class="backup-btns">
+        <button id="backupBtn" type="button" class="btn" title="모든 문서의 필기·북마크·설정을 JSON 파일로 내려받기 (PDF 원본은 제외)">⤓ 필기 백업 내보내기</button>
+        <label class="btn file-btn" title="백업 JSON 파일을 골라 필기를 되살리기">
+          <input id="restoreInput" type="file" accept="application/json,.json" hidden>⤒ 백업 가져오기
+        </label>
+      </div>
+      <p class="muted small">백업에는 PDF 원본이 들어가지 않습니다. 복원 후 같은 PDF를 다시 열면 필기가 자동으로 붙습니다.</p>
+    </section>
+
+    <p class="notice">ⓘ 데이터는 이 기기에만 저장됩니다. 폰·태블릿을 바꾸거나 브라우저 데이터를 지우면 사라지니 주기적으로 백업하세요.</p>
   </div>
 </main>
 
@@ -38,6 +57,9 @@
     <button id="backBtn" type="button" class="btn" title="홈으로 (최근 문서 목록)">←</button>
     <button id="panelBtn" type="button" class="btn" title="썸네일 패널 열기/닫기">▤</button>
     <span id="docTitle" class="doc-title"></span>
+    <button id="searchBtn" type="button" class="btn" title="본문 검색 (Ctrl + F)">🔍</button>
+    <button id="bmBtn" type="button" class="btn" title="지금 페이지 북마크 추가/해제 (B)">☆</button>
+    <button id="exportBtn" type="button" class="btn" title="필기 포함 PDF로 저장">⤓</button>
     <button id="pageIndicator" type="button" class="btn page-ind" title="눌러서 페이지 번호로 바로 이동 (G)">– / –</button>
     <input id="pageInput" type="number" inputmode="numeric" min="1" class="page-input" title="이동할 페이지 번호 입력 후 Enter" hidden>
     <button id="zoomOut" type="button" class="btn" title="축소 (Ctrl + -)">－</button>
@@ -50,8 +72,22 @@
 
   <div class="reader-body">
     <aside id="panel" class="panel" hidden>
-      <div class="panel-head">썸네일</div>
-      <div id="thumbList" class="thumb-list"></div>
+      <div class="tabs">
+        <button type="button" class="tab" data-tab="thumbs" title="썸네일">🖼</button>
+        <button type="button" class="tab" data-tab="toc" title="목차">📑</button>
+        <button type="button" class="tab" data-tab="bm" title="북마크">★</button>
+        <button type="button" class="tab" data-tab="ink" title="필기한 페이지만 보기">✎</button>
+        <button type="button" class="tab" data-tab="search" title="본문 검색 (Ctrl + F)">🔍</button>
+      </div>
+      <div id="thumbList" class="thumb-list tab-body" data-body="thumbs"></div>
+      <div id="tocList" class="tab-body list" data-body="toc" hidden></div>
+      <div id="bmList" class="tab-body list" data-body="bm" hidden></div>
+      <div id="inkList" class="tab-body list" data-body="ink" hidden></div>
+      <div class="tab-body search-body" data-body="search" hidden>
+        <input id="searchInput" type="search" class="search-input" placeholder="찾을 글자" title="찾을 글자 입력 후 Enter">
+        <div id="searchStatus" class="search-status"></div>
+        <div id="searchList" class="list"></div>
+      </div>
     </aside>
 
     <div class="view-wrap">
@@ -105,6 +141,19 @@
       <button id="memoCancel" type="button" class="btn" title="저장하지 않고 닫기">취소</button>
       <button id="memoOk" type="button" class="btn primary" title="메모 저장 (Ctrl + Enter)">저장</button>
     </div>
+  </div>
+</div>
+
+<!-- 필기 포함 PDF 저장 -->
+<div id="exportDlg" class="modal" hidden>
+  <div class="modal-card" role="dialog" aria-label="필기 포함 PDF로 저장">
+    <h3 class="modal-title">필기 포함 PDF로 저장</h3>
+    <p id="exportInfo" class="modal-text"></p>
+    <div id="exportBtns" class="modal-col">
+      <button id="expInked" type="button" class="btn" title="필기가 있는 페이지만 모아 새 PDF로 저장">필기한 페이지만 저장</button>
+      <button id="expAll" type="button" class="btn" title="모든 페이지에 필기를 합쳐 저장">전체 페이지 저장</button>
+    </div>
+    <div class="modal-btns"><span style="flex:1"></span><button id="expCancel" type="button" class="btn" title="저장하지 않고 닫기">취소</button></div>
   </div>
 </div>
 
