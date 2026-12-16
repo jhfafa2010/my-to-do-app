@@ -2,24 +2,20 @@
  "source": "CNN Business Fear & Greed Index",
  "sourceUrl": "https://www.cnn.com/markets/fear-and-greed",
  "apiUrl": "https://production.dataviz.cnn.io/index/fearandgreed/graphdata",
- "score": 23.9,
+ "score": 22.1,
  "rating": "extreme fear",
  "ratingKo": "극단적 공포",
- "updated": "2026-12-15T01:00:00+00:00",
- "updatedKst": "2026-12-15 10:00",
- "fetchedAt": "2026-12-15T07:16:36+00:00",
- "fetchedAtKst": "2026-12-15 16:16",
+ "updated": "2026-12-16T01:00:00+00:00",
+ "updatedKst": "2026-12-16 10:00",
+ "fetchedAt": "2026-12-16T07:15:22+00:00",
+ "fetchedAtKst": "2026-12-16 16:15",
  "previous": {
-  "close": 23.9,
-  "week": 29.3,
-  "month": 37.4,
-  "year": 49.3
+  "close": 22.1,
+  "week": 27.9,
+  "month": 31.1,
+  "year": 46.4
  },
  "history": [
-  {
-   "date": "2026-09-23",
-   "score": 33.7
-  },
   {
    "date": "2026-09-24",
    "score": 34.5
@@ -250,11 +246,15 @@
   },
   {
    "date": "2026-12-14",
-   "score": 23.9
+   "score": 25.8
   },
   {
    "date": "2026-12-15",
-   "score": 23.9
+   "score": 22.1
+  },
+  {
+   "date": "2026-12-16",
+   "score": 22.1
   }
  ]
 }
