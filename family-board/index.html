@@ -848,6 +848,66 @@ input[type="text"], input[type="date"], input[type="time"], select {
   .radio-card .state { margin-top: 6px; font-size: 15px; }
 }
 
+/* ---------- 법정공휴일 · 대체공휴일 표기 ---------- */
+td.cal-day.holiday .num { color: #ff8f9a; }
+.cal-day-top { display: table; width: 100%; }
+.cal-day-top .num { display: table-cell; vertical-align: middle; }
+.hol-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #ff8f9a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 2px;
+}
+.hol-label.sub { color: #ffb454; }
+.holiday-banner {
+  display: table;
+  width: 100%;
+  padding: 9px 13px;
+  margin-bottom: 8px;
+  border-radius: 12px;
+  background: rgba(255, 110, 125, .14);
+  border: 1px solid rgba(255, 130, 145, .36);
+  color: #ffd5da;
+  font-size: 16px;
+  font-weight: 700;
+}
+.holiday-banner.sub {
+  background: rgba(255, 180, 84, .14);
+  border-color: rgba(255, 180, 84, .38);
+  color: #ffe2b8;
+}
+.holiday-banner .hb-tag {
+  display: table-cell;
+  width: 1%;
+  white-space: nowrap;
+  padding-right: 10px;
+  font-size: 13px;
+  opacity: .9;
+}
+.holiday-banner .hb-name { display: table-cell; }
+body.theme-morning .hol-label, body.theme-day .hol-label { color: #c93b4b; }
+body.theme-morning .hol-label.sub, body.theme-day .hol-label.sub { color: #b86214; }
+body.theme-morning td.cal-day.holiday .num, body.theme-day td.cal-day.holiday .num { color: #c93b4b; }
+body.theme-morning .holiday-banner, body.theme-day .holiday-banner {
+  background: rgba(209, 59, 75, .10); border-color: rgba(209, 59, 75, .30); color: #8c2330;
+}
+body.theme-morning .holiday-banner.sub, body.theme-day .holiday-banner.sub {
+  background: rgba(200, 110, 20, .10); border-color: rgba(200, 110, 20, .30); color: #7a4208;
+}
+.cal-holiday-note {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+@media (max-width: 640px) {
+  .hol-label { font-size: 10px; }
+}
+
 /* ---------- iPad Air 1 (iOS 12 / Safari 12) 안정성 보완 ---------- */
 #night {
   -webkit-user-select: none; user-select: none;
@@ -1239,6 +1299,104 @@ function memberById(id) {
   return { id: id, name: "가족", color: "#7a8a99" };
 }
 
+/* ---------- 대한민국 법정공휴일 · 대체공휴일 (2026~2028) ---------- */
+/* 2026년 4월 30일 개정 「관공서의 공휴일에 관한 규정」 반영 (노동절 5/1 · 제헌절 7/17 포함) */
+/* 출처: 우주항공청 월력요항(2026~2027), 한국천문연구원 달력자료(2028 예정) */
+var HOLIDAYS = {
+  /* 2026년 (22일, 대체공휴일 4일) */
+  "2026-01-01": { name: "신정", sub: false },
+  "2026-02-16": { name: "설날 연휴", sub: false },
+  "2026-02-17": { name: "설날", sub: false },
+  "2026-02-18": { name: "설날 연휴", sub: false },
+  "2026-03-01": { name: "3·1절", sub: false },
+  "2026-03-02": { name: "대체공휴일(3·1절)", sub: true },
+  "2026-05-01": { name: "노동절", sub: false },
+  "2026-05-05": { name: "어린이날", sub: false },
+  "2026-05-24": { name: "부처님오신날", sub: false },
+  "2026-05-25": { name: "대체공휴일(부처님오신날)", sub: true },
+  "2026-06-03": { name: "지방선거일", sub: false },
+  "2026-06-06": { name: "현충일", sub: false },
+  "2026-07-17": { name: "제헌절", sub: false },
+  "2026-08-15": { name: "광복절", sub: false },
+  "2026-08-17": { name: "대체공휴일(광복절)", sub: true },
+  "2026-09-24": { name: "추석 연휴", sub: false },
+  "2026-09-25": { name: "추석", sub: false },
+  "2026-09-26": { name: "추석 연휴", sub: false },
+  "2026-10-03": { name: "개천절", sub: false },
+  "2026-10-05": { name: "대체공휴일(개천절)", sub: true },
+  "2026-10-09": { name: "한글날", sub: false },
+  "2026-12-25": { name: "성탄절", sub: false },
+
+  /* 2027년 (24일, 대체공휴일 7일) */
+  "2027-01-01": { name: "신정", sub: false },
+  "2027-02-06": { name: "설날 연휴", sub: false },
+  "2027-02-07": { name: "설날", sub: false },
+  "2027-02-08": { name: "설날 연휴", sub: false },
+  "2027-02-09": { name: "대체공휴일(설날)", sub: true },
+  "2027-03-01": { name: "3·1절", sub: false },
+  "2027-05-01": { name: "노동절", sub: false },
+  "2027-05-03": { name: "대체공휴일(노동절)", sub: true },
+  "2027-05-05": { name: "어린이날", sub: false },
+  "2027-05-13": { name: "부처님오신날", sub: false },
+  "2027-06-06": { name: "현충일", sub: false },
+  "2027-07-17": { name: "제헌절", sub: false },
+  "2027-07-19": { name: "대체공휴일(제헌절)", sub: true },
+  "2027-08-15": { name: "광복절", sub: false },
+  "2027-08-16": { name: "대체공휴일(광복절)", sub: true },
+  "2027-09-14": { name: "추석 연휴", sub: false },
+  "2027-09-15": { name: "추석", sub: false },
+  "2027-09-16": { name: "추석 연휴", sub: false },
+  "2027-10-03": { name: "개천절", sub: false },
+  "2027-10-04": { name: "대체공휴일(개천절)", sub: true },
+  "2027-10-09": { name: "한글날", sub: false },
+  "2027-10-11": { name: "대체공휴일(한글날)", sub: true },
+  "2027-12-25": { name: "성탄절", sub: false },
+  "2027-12-27": { name: "대체공휴일(성탄절)", sub: true },
+
+  /* 2028년 (한국천문연구원 달력자료 예정 기준, 대체공휴일 1일) */
+  "2028-01-01": { name: "신정", sub: false },
+  "2028-01-26": { name: "설날 연휴", sub: false },
+  "2028-01-27": { name: "설날", sub: false },
+  "2028-01-28": { name: "설날 연휴", sub: false },
+  "2028-03-01": { name: "3·1절", sub: false },
+  "2028-04-12": { name: "국회의원선거", sub: false },
+  "2028-05-01": { name: "노동절", sub: false },
+  "2028-05-02": { name: "부처님오신날", sub: false },
+  "2028-05-05": { name: "어린이날", sub: false },
+  "2028-06-06": { name: "현충일", sub: false },
+  "2028-07-17": { name: "제헌절", sub: false },
+  "2028-08-15": { name: "광복절", sub: false },
+  "2028-10-02": { name: "추석 연휴", sub: false },
+  "2028-10-03": { name: "추석·개천절", sub: false },
+  "2028-10-04": { name: "추석 연휴", sub: false },
+  "2028-10-05": { name: "대체공휴일(추석)", sub: true },
+  "2028-10-09": { name: "한글날", sub: false },
+  "2028-12-25": { name: "성탄절", sub: false }
+};
+var FIXED_SOLAR_HOLIDAYS = {
+  "01-01": "신정", "03-01": "3·1절", "05-01": "노동절", "05-05": "어린이날",
+  "06-06": "현충일", "07-17": "제헌절", "08-15": "광복절",
+  "10-03": "개천절", "10-09": "한글날", "12-25": "성탄절"
+};
+function holidayOn(day) {
+  var key = dateStr(day);
+  if (HOLIDAYS[key]) { return HOLIDAYS[key]; }
+  var y = day.getFullYear();
+  if (y < 2026 || y > 2028) {
+    var md = key.substring(5);
+    if (FIXED_SOLAR_HOLIDAYS[md]) {
+      return { name: FIXED_SOLAR_HOLIDAYS[md], sub: false };
+    }
+  }
+  return null;
+}
+function holidayBanner(hol) {
+  var b = el("div", "holiday-banner" + (hol.sub ? " sub" : ""));
+  b.appendChild(el("span", "hb-tag", hol.sub ? "대체공휴일" : "법정공휴일"));
+  b.appendChild(el("span", "hb-name", hol.name));
+  return b;
+}
+
 /* ---------- 일정 계산 ---------- */
 function occursOn(ev, day) {
   var start = parseDate(ev.date);
@@ -1317,9 +1475,11 @@ function eventRow(ev, withActions) {
 }
 function renderScheduleInto(node, day, emptyText) {
   clearNode(node);
+  var hol = holidayOn(day);
+  if (hol) { node.appendChild(holidayBanner(hol)); }
   var list = eventsOn(day);
   if (!list.length) {
-    node.appendChild(el("div", "empty-note", emptyText));
+    if (!hol) { node.appendChild(el("div", "empty-note", emptyText)); }
     return;
   }
   var i;
@@ -1569,14 +1729,22 @@ function renderCalendar() {
       cellDate = new Date(calYear, calMonth, dayNum);
     }
     var cellStr = dateStr(cellDate);
+    var hol = holidayOn(cellDate);
     var cls = "cal-day";
     if (other) { cls += " other"; }
     if (cellDate.getDay() === 0) { cls += " sun"; }
     if (cellDate.getDay() === 6) { cls += " sat"; }
+    if (hol) { cls += " holiday"; }
     if (cellStr === todayStr) { cls += " today"; }
     if (cellStr === selectedDate) { cls += " selected"; }
     var td = el("td", cls);
     td.appendChild(el("div", "num", String(dayNum)));
+    if (hol) {
+      var hText = hol.name.replace(/^대체공휴일\((.+)\)$/, "대체($1)");
+      var hLabel = el("div", "hol-label" + (hol.sub ? " sub" : ""), hText);
+      hLabel.title = hol.name;
+      td.appendChild(hLabel);
+    }
     var dayEvents = eventsOn(cellDate);
     var dots = el("div", "dots");
     var seen = {};
@@ -1618,6 +1786,23 @@ function renderLegend() {
     chip.appendChild(document.createTextNode(members[i].name));
     legend.appendChild(chip);
   }
+  var hChip = el("span", "chip");
+  var hDot = el("span", "dot");
+  hDot.style.background = "#ff8f9a";
+  hChip.appendChild(hDot);
+  hChip.appendChild(document.createTextNode("법정공휴일"));
+  legend.appendChild(hChip);
+  var sChip = el("span", "chip");
+  var sDot = el("span", "dot");
+  sDot.style.background = "#ffb454";
+  sChip.appendChild(sDot);
+  sChip.appendChild(document.createTextNode("대체공휴일"));
+  legend.appendChild(sChip);
+  var noteText = "공휴일: 2026~2027 월력요항 · 2028 예정(우주항공청 발표 전) · 노동절·제헌절 포함";
+  if (calYear < 2026 || calYear > 2028) {
+    noteText = calYear + "년은 양력 고정 법정공휴일만 표시됩니다(음력 명절·대체공휴일 제외).";
+  }
+  legend.appendChild(el("div", "cal-holiday-note", noteText));
 }
 function selectDate(str, d) {
   selectedDate = str;
@@ -1633,9 +1818,11 @@ function renderSelectedDay() {
   $("selected-title").textContent = (d.getMonth() + 1) + "월 " + d.getDate() + "일 " + WEEKDAYS[d.getDay()] + "요일 일정";
   var node = $("selected-events");
   clearNode(node);
+  var hol = holidayOn(d);
+  if (hol) { node.appendChild(holidayBanner(hol)); }
   var list = eventsOn(d);
   if (!list.length) {
-    node.appendChild(el("div", "empty-note", "이 날은 일정이 없어요. 아래에서 추가해 보세요."));
+    node.appendChild(el("div", "empty-note", hol ? "별도 가족 일정은 없어요. 아래에서 추가해 보세요." : "이 날은 일정이 없어요. 아래에서 추가해 보세요."));
     return;
   }
   var i;
