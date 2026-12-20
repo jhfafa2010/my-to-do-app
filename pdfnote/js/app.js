@@ -5,6 +5,7 @@ import { exportAnnotatedPdf, exportBackup, importBackup, download, BIG_FILE } fr
 import { Viewer, loadPdf } from './viewer.js';
 import { Thumbnails, FastScrollbar, bindPageJump } from './nav.js';
 import { Ink, PEN_COLORS, HL_COLORS, PEN_SIZES, HL_SIZES } from './ink.js';
+import { detectDocKind, convertToPdf, unsupportedMessage } from './convert.js';
 
 const $ = (id) => document.getElementById(id);
 const DEBUG = /debug/.test(location.hash);
@@ -38,7 +39,26 @@ function toast(msg, ms = 2200) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { el.hidden = true; }, ms);
 }
-function loading(on, text = '여는 중…') { $('loading').hidden = !on; $('loadingText').textContent = text; }
+function loading(on, text = '여는 중…') {
+  $('loading').hidden = !on; $('loadingText').textContent = text;
+  if (!on) { const bar = $('loadingBar'); bar.hidden = true; bar.classList.remove('indeterminate'); $('loadingFill').style.width = '0%'; }
+}
+function setProgress(text, ratio) {
+  $('loadingText').textContent = text;
+  const bar = $('loadingBar'), fill = $('loadingFill');
+  bar.hidden = false;
+  if (typeof ratio === 'number' && isFinite(ratio)) {
+    bar.classList.remove('indeterminate');
+    fill.style.width = Math.max(2, Math.round(Math.max(0, Math.min(1, ratio)) * 100)) + '%';
+  } else { bar.classList.add('indeterminate'); fill.style.width = '100%'; }
+}
+function showMessage(title, text) {
+  $('msgTitle').textContent = title;
+  $('msgText').textContent = text;
+  $('msgDlg').hidden = false;
+}
+$('msgOk').addEventListener('click', () => { $('msgDlg').hidden = true; });
+$('msgDlg').addEventListener('click', (e) => { if (e.target === $('msgDlg')) $('msgDlg').hidden = true; });
 
 // ---------- 뷰어 ----------
 let currentDoc = null, currentBlob = null;
@@ -148,7 +168,7 @@ async function runExport(onlyInked) {
   loading(true, '준비 중…');
   try {
     const blob = await exportAnnotatedPdf({ blob: currentBlob, pdfjsDoc: viewer.pdf, ink, onlyInked, progress: (t) => { $('loadingText').textContent = t; } });
-    const base = currentDoc.name.replace(/\.pdf$/i, '');
+    const base = currentDoc.name.replace(/\.(pdf|docx|pptx|hwpx|hwp|doc|ppt)$/i, '');
     download(blob, `${base}-${onlyInked ? '필기페이지' : '필기'}.pdf`);
     toast(`저장했습니다 (${fmtSize(blob.size)})`, 3000);
   } catch (err) {
@@ -192,18 +212,44 @@ $('fileInput').addEventListener('change', async (e) => {
 });
 
 async function openFile(file) {
-  if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') return toast('PDF 파일만 열 수 있습니다');
-  loading(true);
+  const kind = detectDocKind(file);
+  if (kind === 'doc' || kind === 'ppt') { const m = unsupportedMessage(kind); showMessage(m.title, m.text); return; }
+  if (kind === 'unknown') return toast('PDF · 한글 · 워드 · PPT 문서만 열 수 있어요');
+  loading(true, kind === 'pdf' ? '여는 중…' : '문서를 PDF로 변환 중…');
   openedAt = performance.now(); firstPageMs = 0;
   try {
     const id = await makeDocId(file);
     const old = await dbGet('docs', id);
-    const doc = old || { id, name: file.name, size: file.size, pages: 0, lastPage: 1, zoom: 1, created: Date.now() };
-    // 원본은 뒤에서 저장(화면 표시를 기다리게 하지 않음)
-    dbGet('files', id).then((has) => has ? null : dbPut('files', file, id)).catch(() => {
-      toast('저장 공간이 부족해 원본을 보관하지 못했습니다. 다음에 열 때 파일을 다시 골라 주세요.', 4000);
-    });
-    await openBlob(file, doc);
+    let sourceBlob = file, doc;
+    if (kind === 'pdf') {
+      doc = old || { id, name: file.name, size: file.size, pages: 0, lastPage: 1, zoom: 1, created: Date.now() };
+      // 원본은 뒤에서 저장(화면 표시를 기다리게 하지 않음)
+      dbGet('files', id).then((has) => has ? null : dbPut('files', file, id)).catch(() => {
+        toast('저장 공간이 부족해 원본을 보관하지 못했습니다. 다음에 열 때 파일을 다시 골라 주세요.', 4000);
+      });
+    } else {
+      // 이미 변환해 둔 같은 파일이 있으면 다시 변환하지 않고 보관된 변환본을 씁니다.
+      const cached = old && old.converted === kind ? await dbGet('files', id) : null;
+      if (cached) {
+        sourceBlob = cached; doc = old;
+      } else {
+        const res = await convertToPdf(file, kind, (text, ratio) => setProgress(text, ratio));
+        sourceBlob = res.blob;
+        doc = old ? { ...old, name: file.name, size: file.size } : { id, name: file.name, size: file.size, pages: 0, lastPage: 1, zoom: 1, created: Date.now() };
+        doc.converted = kind;
+        doc.convWarning = res.warning || '';
+        doc.convNoticeShown = false;
+        dbPut('files', sourceBlob, id).catch(() => {
+          toast('저장 공간이 부족해 변환본을 보관하지 못했습니다. 다음에 열 때 다시 변환합니다.', 4000);
+        });
+      }
+    }
+    await openBlob(sourceBlob, doc);
+    if (doc.converted && !doc.convNoticeShown) {
+      toast(doc.convWarning || '기기 내 자동 변환본이에요. 복잡한 표·글꼴은 원본과 다를 수 있어요.', 5200);
+      doc.convNoticeShown = true;
+      dbPut('docs', doc).catch(() => {});
+    }
   } catch (err) {
     showOpenError(err);
   }
@@ -240,6 +286,7 @@ async function openBlob(blob, doc) {
   await ink.load(doc.id);
   await bookmarks.load(doc.id);
   search.reset(pdf);
+  search.converted = !!doc.converted;
   thumbs.setInked(new Set(ink.inkPages()));
   await viewer.open(pdf, { page: doc.lastPage || 1, zoom: doc.zoom || 1 });
   $('pageIndicator').textContent = `${viewer.current} / ${pdf.numPages}`;
@@ -253,8 +300,13 @@ async function openBlob(blob, doc) {
 
 function showOpenError(err) {
   loading(false);
-  console.error(err);
   const name = err?.name || '';
+  if (name === 'ConvertError' || err?.userMessage) {
+    console.warn(err);
+    showMessage('문서를 변환하지 못했어요', err.userMessage || '파일을 변환할 수 없어요.');
+    return;
+  }
+  console.error(err);
   if (name === 'PasswordException') toast('비밀번호가 없어 열지 않았습니다');
   else if (name === 'InvalidPDFException') toast('PDF 파일이 손상되었거나 PDF가 아닙니다', 3500);
   else toast('파일을 열지 못했습니다: ' + (err?.message || '알 수 없는 오류'), 4000);
@@ -304,7 +356,7 @@ async function renderRecent() {
     const meta = document.createElement('div'); meta.className = 'recent-meta';
     const nm = document.createElement('div'); nm.className = 'recent-name'; nm.textContent = d.name;
     const sub = document.createElement('div'); sub.className = 'recent-sub';
-    sub.textContent = `p.${d.lastPage || 1}/${d.pages || '?'} · ${fmtDate(d.lastOpened)} · ${fmtSize(d.size)}`;
+    sub.textContent = `p.${d.lastPage || 1}/${d.pages || '?'} · ${fmtDate(d.lastOpened)} · ${fmtSize(d.size)}${d.converted ? ` · 변환본(${d.converted})` : ''}`;
     meta.append(nm, sub);
     open.append(cover, meta);
     open.addEventListener('click', () => openRecent(d.id));

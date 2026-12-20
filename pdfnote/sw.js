@@ -1,6 +1,6 @@
 // 오프라인 캐시 — 앱 파일 전체를 기기에 보관합니다.
 // ★ 코드를 수정할 때마다 CACHE_VERSION을 v2, v3 ... 로 올리세요.
-const CACHE_VERSION = 'v1';
+const CACHE_VERSION = 'v2';
 const CACHE_NAME = 'pdfnote-' + CACHE_VERSION;
 const ASSETS = [
   './',
@@ -11,6 +11,7 @@ const ASSETS = [
   './icons/icon-maskable-512.png',
   './index.html',
   './js/app.js',
+  './js/convert.js',
   './js/db.js',
   './js/export.js',
   './js/find.js',
@@ -19,6 +20,8 @@ const ASSETS = [
   './js/nav.js',
   './js/viewer.js',
   './manifest.webmanifest',
+  './vendor/jszip-LICENSE.md',
+  './vendor/jszip.min.js',
   './vendor/pdf-lib-LICENSE.md',
   './vendor/pdf-lib.min.js',
   './vendor/pdfjs/cmaps/78-EUC-H.bcmap',

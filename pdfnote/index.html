@@ -21,10 +21,10 @@
   </div>
   <div class="home-wrap">
     <h1 class="home-title">PDF 필기 노트</h1>
-    <label class="open-big" title="기기에서 PDF 파일을 골라 엽니다">
-      <input id="fileInput" type="file" accept="application/pdf,.pdf" hidden>
+    <label class="open-big" title="기기에서 문서를 골라 엽니다 (PDF·한글·워드·PPT)">
+      <input id="fileInput" type="file" accept=".pdf,.hwpx,.hwp,.docx,.pptx,.doc,.ppt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/haansofthwpx,application/x-hwp,application/msword,application/vnd.ms-powerpoint" hidden>
       <span class="open-icon" aria-hidden="true">📄</span>
-      <span>PDF 열기</span>
+      <span class="open-text"><span class="open-main">문서 열기</span><span class="open-sub">PDF · 한글(.hwpx/.hwp) · 워드(.docx) · PPT(.pptx)</span></span>
     </label>
 
     <section class="recent">
@@ -32,7 +32,7 @@
         <h2>최근 문서</h2>
         <button id="themeBtn" type="button" class="btn ghost" title="화면 밝기 테마 바꾸기">🌓 테마</button>
       </div>
-      <p id="recentEmpty" class="muted">아직 연 문서가 없습니다. 위의 "PDF 열기"를 눌러 시작하세요.</p>
+      <p id="recentEmpty" class="muted">아직 연 문서가 없습니다. 위의 "문서 열기"를 눌러 시작하세요.</p>
       <ul id="recentList" class="recent-list"></ul>
     </section>
 
@@ -157,7 +157,16 @@
   </div>
 </div>
 
-<div id="loading" class="loading" hidden><div class="spinner"></div><span id="loadingText">여는 중…</span></div>
+<div id="loading" class="loading" hidden><div class="spinner"></div><span id="loadingText">여는 중…</span><div id="loadingBar" class="loading-bar" hidden><div id="loadingFill"></div></div></div>
+<!-- 안내 메시지 (지원하지 않는 형식·변환 실패 등) -->
+<div id="msgDlg" class="modal" hidden>
+  <div class="modal-card" role="dialog" aria-label="안내">
+    <h3 id="msgTitle" class="modal-title"></h3>
+    <p id="msgText" class="modal-text"></p>
+    <div class="modal-btns"><span style="flex:1"></span><button id="msgOk" type="button" class="btn primary" title="닫기">확인</button></div>
+  </div>
+</div>
+
 <div id="toast" class="toast" hidden></div>
 <div id="debug" class="debug" hidden></div>
 

@@ -13,7 +13,7 @@ export class Search {
   constructor({ viewer, listEl, inputEl, statusEl }) {
     Object.assign(this, { viewer, listEl, inputEl, statusEl });
     this.texts = new Map();   // 페이지 → { s, spans:[[start,end,item]], vp }
-    this.query = ''; this.run = 0; this.pdf = null;
+    this.query = ''; this.run = 0; this.pdf = null; this.converted = false;
     let t = 0;
     inputEl.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => this.start(inputEl.value), 350); });
     inputEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') { clearTimeout(t); this.start(inputEl.value, true); } });
@@ -80,7 +80,7 @@ export class Search {
       if (p % 5 === 0) await new Promise((r) => setTimeout(r, 0));   // 화면이 멈추지 않도록 양보
     }
     if (run !== this.run) return;
-    this.statusEl.textContent = found ? `${found}건${found > shown ? ` (앞 ${shown}건 표시)` : ''}` : '찾는 글자가 없습니다';
+    this.statusEl.textContent = found ? `${found}건${found > shown ? ` (앞 ${shown}건 표시)` : ''}` : (this.converted ? '찾는 글자가 없습니다 (변환본은 글자 검색 미지원)' : '찾는 글자가 없습니다');
   }
 
   // 보이는 페이지에 강조 표시
