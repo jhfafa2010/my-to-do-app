@@ -194,6 +194,101 @@
   .esum{margin-top:8px;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
   .rec-edit .ebtns{display:flex;gap:8px;margin-top:10px}
   .rec-edit .ebtns button{flex:1;padding:9px;font-size:13.5px}
+  /* 신호·분석 */
+  .sig-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+  .sig-chip{flex:none;background:#141824;border:1px solid var(--line);color:var(--muted);
+    border-radius:999px;padding:7px 11px;font-size:12px;font-weight:600;font-family:inherit;
+    white-space:nowrap;cursor:pointer;line-height:1.2}
+  .sig-chip.active{background:#2b2f45;border-color:var(--accent);color:#fff}
+  .sig-chip:active,.sig-pill:active,.sig-ctrl button:active{transform:none}
+  .sig-judge{position:relative;border-left:4px solid var(--accent)}
+  .sig-judge[data-state="dip"]{border-left-color:#3ddc97}
+  .sig-judge[data-state="panic"]{border-left-color:#34d3ff}
+  .sig-judge[data-state="hot"]{border-left-color:#ffb84d}
+  .sig-judge[data-state="dip"] .sig-action{color:#5ee0b0}
+  .sig-judge[data-state="panic"] .sig-action{color:#6fe0ff}
+  .sig-judge[data-state="hot"] .sig-action{color:#ffc46b}
+  .sig-kicker{font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:.2px}
+  .sig-jtop{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  .sig-jleft{min-width:0}
+  .sig-action{font-size:21px;font-weight:800;line-height:1.25;margin-top:2px;letter-spacing:-.3px;word-break:keep-all}
+  .sig-score-wrap{text-align:right;flex:none;min-width:76px}
+  .sig-score{font-size:34px;font-weight:800;line-height:1;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+  .sig-score-den{font-size:12px;color:var(--muted);margin-left:1px;font-variant-numeric:tabular-nums}
+  .sig-score-cap{font-size:10.5px;color:var(--muted);margin-top:3px;white-space:nowrap}
+  .sig-badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+  .sig-badge{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:#2a2f3f;color:#cfd6e6;
+    white-space:nowrap;line-height:1.35;display:inline-block}
+  .sig-badge.ok{background:#1d3a34;color:#5ee0b0}
+  .sig-badge.warn{background:#3a3220;color:#ffcf7a}
+  .sig-badge.bad{background:#3d2630;color:#ff9fb0}
+  .sig-badge.info{background:#262b40;color:#b9c2dc}
+  .sig-lvls{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+  .sig-lvl{background:#10131b;border:1px solid var(--line);border-radius:10px;padding:8px 7px;min-width:0}
+  .sig-lvl-t{font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sig-lvl-v{font-size:13.5px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.3px;white-space:nowrap;margin-top:1px}
+  .sig-lvl-p{font-size:11.5px;font-weight:700;font-variant-numeric:tabular-nums}
+  .sig-lvl-s{font-size:10px;color:var(--muted);line-height:1.25;margin-top:2px;word-break:keep-all}
+  .sig-explain{background:#10131b;border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin-top:10px;
+    font-size:12.5px;line-height:1.55;color:#cfd6e6;word-break:keep-all}
+  .sig-explain b{color:#fff}
+  .sig-def{margin-top:8px}
+  .sig-def summary{font-size:12.5px}
+  .sig-def-list{margin:8px 0 0;padding-left:17px;font-size:12.5px;color:#cfd6e6;line-height:1.5}
+  .sig-def-list li{margin:4px 0;word-break:keep-all}
+  .sig-sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}
+  .sig-sec-head b{font-size:14px}
+  .sig-sec-side{color:var(--muted);font-size:11.5px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sig-macro{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .sig-mcell{background:#10131b;border:1px solid var(--line);border-radius:11px;padding:9px 10px;min-width:0}
+  .sig-mtop{display:flex;align-items:center;justify-content:space-between;gap:6px}
+  .sig-mname{font-size:12px;color:var(--muted);font-weight:600;white-space:nowrap}
+  .sig-mval{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.4px;margin-top:3px;
+    display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+  .sig-mchg{font-size:11.5px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--muted)}
+  .sig-mchg.up{color:#ff7b8a}
+  .sig-mchg.down{color:#5b9cff}
+  .sig-msub{font-size:10.5px;color:var(--muted);line-height:1.3;margin-top:3px;word-break:keep-all}
+  .sig-mdate{font-size:10px;color:#6f7890;margin-top:2px}
+  .sig-ref{font-size:11.5px;color:var(--muted);margin-top:9px;padding-top:8px;border-top:1px solid var(--line);
+    line-height:1.65;font-variant-numeric:tabular-nums;word-break:keep-all}
+  .sig-ref b{color:var(--text);font-weight:600}
+  .sig-chart-title{display:flex;align-items:baseline;gap:6px;min-width:0}
+  .sig-chart-title b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sig-prow{display:flex;align-items:baseline;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+  .sig-px{font-size:21px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+  .sig-pchg{font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums}
+  .sig-pdate{margin-left:auto;color:var(--muted);font-size:11.5px}
+  .sig-pills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+  .sig-pill{background:#141824;border:1px solid var(--line);color:var(--muted);border-radius:999px;
+    padding:6px 11px;font-size:12px;font-weight:600;font-family:inherit;cursor:pointer;line-height:1.2}
+  .sig-pill.on{background:#2b2f45;border-color:var(--accent);color:#fff}
+  .sig-canvas{display:block;width:100%;height:352px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+  .sig-ctrl{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .sig-ctrl button{background:#141824;border:1px solid var(--line);color:var(--text);border-radius:9px;
+    padding:7px 11px;font-size:12.5px;font-weight:600;font-family:inherit;cursor:pointer;line-height:1.2}
+  .sig-range{margin-left:auto;color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .sig-legend{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .sig-legend span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+  .sig-legend i{display:inline-block;width:10px;height:2px;border-radius:1px}
+  .sig-rg{margin-top:10px}
+  .sig-rg-head{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#cfd6e6;font-weight:600}
+  .sig-inds{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+  .sig-ind{background:#10131b;border:1px solid var(--line);border-radius:10px;padding:8px 9px;min-width:0}
+  .sig-ind.hit{border-color:#2c5a4b}
+  .sig-ind.hit-hot{border-color:#5a4026}
+  .sig-ind-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+  .sig-ind-n{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sig-ind-v{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:2px;letter-spacing:-.3px}
+  .sig-ind-g{font-size:10.5px;color:var(--muted);margin-top:1px;font-variant-numeric:tabular-nums}
+  .sig-ind .sig-badge{font-size:10px;padding:2px 6px}
+  .sig-filter{background:#10131b;border:1px solid var(--line);border-radius:10px;padding:9px 10px;margin-top:10px;
+    font-size:12px;color:#cfd6e6;line-height:1.55;word-break:keep-all}
+  .sig-filter b{color:#fff}
+  .sig-notes{margin:8px 0 0;padding-left:16px;font-size:11.5px;color:var(--muted);line-height:1.55;word-break:keep-all}
+  .sig-notes li{margin:3px 0}
+  .sig-go{width:100%;padding:11px;font-size:14px}
+  .sig-btns{display:flex;flex-direction:column;gap:8px}
   /* 좁은 화면(스마트폰)에서 단가 5자리가 잘리지 않도록 */
   @media (max-width:430px){
     body{padding:12px 10px 48px}
@@ -210,13 +305,20 @@
     .tabs.sub .tab{font-size:12.5px;padding:7px 4px}
     .fgscore{font-size:40px}
     .btns button{flex:1 1 46%}
+    .sig-action{font-size:19px}
+    .sig-score{font-size:30px}
+    .sig-px{font-size:19px}
+    .sig-macro{gap:6px}
+  }
+  @media (max-width:360px){
+    .sig-lvls{grid-template-columns:repeat(2,1fr)}
   }
 </style>
 </head>
 <body>
 
 <h1>ETF 적립 계산기</h1>
-<div class="sub">월 적립 수량 계산, 보유 현황과 목표 비율 리밸런싱, CNN 공포·탐욕 지수까지 한 화면에서 봅니다.</div>
+<div class="sub">월 적립 수량 계산, 보유 현황과 목표 비율 리밸런싱, 신호·분석, CNN 공포·탐욕 지수까지 한 화면에서 봅니다.</div>
 
 <button class="fgbar" id="fgBar" type="button" aria-label="CNN 공포·탐욕 지수 자세히 보기">
   <span class="fgbar-top">
@@ -231,6 +333,7 @@
 <div class="tabs" role="tablist" aria-label="화면 선택" id="modeTabs">
   <button class="tab active" role="tab" aria-selected="true" data-mode="monthly">월 적립</button>
   <button class="tab" role="tab" aria-selected="false" data-mode="rebalance">리밸런싱</button>
+  <button class="tab" role="tab" aria-selected="false" data-mode="signal">신호·분석</button>
   <button class="tab" role="tab" aria-selected="false" data-mode="fear">공포·탐욕</button>
 </div>
 
@@ -372,6 +475,11 @@
   </div>
 </section>
 
+<!-- ===== 신호·분석 ===== -->
+<section id="view-signal" hidden>
+  <div id="sigBody"></div>
+</section>
+
 <!-- ===== 공포·탐욕 ===== -->
 <section id="view-fear" hidden>
   <div id="fearBody"></div>
@@ -400,7 +508,7 @@ const DEFAULT_IRP = [
 const DEFAULT_BY_ACCOUNT = {pension: DEFAULT_PENSION, irp: DEFAULT_IRP};
 const ACCOUNT_LABEL = {pension:"연금저축", irp:"IRP"};
 const ACCOUNT_ORDER = ["pension", "irp"];
-const MODES = ["monthly", "rebalance", "fear"];
+const MODES = ["monthly", "rebalance", "signal", "fear"];
 
 // 기본 비중·목표 비율 개정 차수. 저장된 값이 옛날 기본값이면 새 기본값으로 옮긴다.
 // v3: 연금저축 6번째 종목 KODEX TDF2040액티브(433980) → KODEX 미국10년국채선물(308620)
@@ -634,6 +742,10 @@ function setMode(m){
   applyModeUI();
   if(m === "rebalance") renderRebalance();
   if(m === "fear") renderFear();
+  if(m === "signal"){
+    if(!sigData.loaded && !sigData.loading) loadSignalData();
+    renderSignal();
+  }
 }
 
 function applyModeUI(){
@@ -644,6 +756,7 @@ function applyModeUI(){
   });
   $("view-monthly").hidden = mode !== "monthly";
   $("view-rebalance").hidden = mode !== "rebalance";
+  $("view-signal").hidden = mode !== "signal";
   $("view-fear").hidden = mode !== "fear";
   $("accTabs").hidden = mode === "fear";
   $("accNote").hidden = mode === "fear";
@@ -671,6 +784,7 @@ function switchAccount(kind){
   updateTabs();
   render();
   renderRebalance();
+  if(mode === "signal") renderSignal();
 }
 
 function syncAddCashInput(){
@@ -1731,6 +1845,957 @@ async function loadFear(){
   renderFear();
 }
 
+/* ---------- 신호·분석 ---------- */
+const SIGNAL_PANIC = {boll:2, stoch:15, cci:-130, rsi:28};
+const SIGNAL_DIP   = {boll:12, stoch:22, cci:-100, rsi:36};
+const SIGNAL_HOT   = {boll:96, stoch:88, cci:140, rsi:75};
+
+const MACRO_ITEMS = [
+  {key:"vix", name:"VIX", fmt:v=>v.toFixed(2), lv:v=> v<20?0:(v<30?1:2),
+   note:["20 미만 — 변동성 낮음, 추세 지속 여건","20~30 — 변동성 커짐, 주의","30 이상 — 공포 구간, 분할매수 준비"]},
+  {key:"dxy", name:"달러인덱스", fmt:v=>v.toFixed(2), lv:v=> v<103?0:(v<106?1:2),
+   note:["103 미만 — 달러 약세, 위험자산에 유리","103~106 — 달러 강세 진행","106 이상 — 달러 강세, 위험자산 압박"]},
+  {key:"us10y", name:"미 10년물 금리", fmt:v=>v.toFixed(3)+"%", lv:v=> v<4.2?0:(v<5?1:2),
+   note:["4.2% 미만 — 금리 부담 낮음","4.2~5.0% — 긴축 부담 커지는 중","5% 이상 — 할인율 상승, 성장주 부담"]},
+  {key:"usdkrw", name:"원/달러 환율", fmt:v=>Math.round(v).toLocaleString("ko-KR")+"원", lv:v=> v<1350?0:(v<1450?1:2),
+   note:["1,350 미만 — 원화 안정","1,350~1,450 — 환율 부담 커짐","1,450 이상 — 환율 불안, 수입물가 압박"]}
+];
+const MACRO_LV = ["안정","주의","경계"];
+const MACRO_LV_CLS = ["ok","warn","bad"];
+
+let sigData = {loaded:false, loading:false, ohlcv:null, macro:null, errMsg:""};
+let sigCode = "";
+let sigPeriod = 120;                       // 60 / 120 / 250 / 0(전체)
+let sigOpts = {ma:true, bb:true, signals:true, levels:true};
+let sigView = {start:0, count:120};
+let sigInd = null;
+let sigCalc = null;
+let sigDrag = null;
+let sigResizeT = 0;
+
+function sigFmtPrice(v){ return Math.round(num(v)).toLocaleString("ko-KR"); }
+function sigBadge(text, cls){ return el("span", "sig-badge" + (cls ? " " + cls : ""), text); }
+function sigChipName(s){
+  const t = String(s || "").replace(/^(KODEX|ACE|TIGER|ARIRANG|SOL|PLUS)\s+/, "");
+  return t.length > 16 ? t.slice(0, 16) + "…" : t;
+}
+function sigChangeText(p){
+  if(p === null || p === undefined || !isFinite(p)) return "";
+  if(Math.abs(p) < 0.005) return "0.00%";
+  return (p > 0 ? "▲" : "▼") + Math.abs(p).toFixed(2) + "%";
+}
+
+function smaSeries(vals, n){
+  const out = new Array(vals.length).fill(null);
+  let sum = 0, run = 0;
+  for(let i=0;i<vals.length;i++){
+    const v = vals[i];
+    if(v === null || v === undefined){ sum = 0; run = 0; continue; }
+    sum += v; run++;
+    if(run > n){ sum -= vals[i-n]; run = n; }
+    if(run === n) out[i] = sum / n;
+  }
+  return out;
+}
+function stdSeries(vals, n){
+  const out = new Array(vals.length).fill(null);
+  for(let i=n-1;i<vals.length;i++){
+    let m = 0, ok = true;
+    for(let k=i-n+1;k<=i;k++){ if(vals[k] === null || vals[k] === undefined){ ok = false; break; } m += vals[k]; }
+    if(!ok) continue;
+    m /= n;
+    let s = 0;
+    for(let k=i-n+1;k<=i;k++){ const d = vals[k] - m; s += d*d; }
+    out[i] = Math.sqrt(s / n);
+  }
+  return out;
+}
+function rsiSeries(closes, n){
+  const out = new Array(closes.length).fill(null);
+  let g = 0, l = 0, ag = 0, al = 0;
+  for(let i=1;i<closes.length;i++){
+    const c = closes[i], p = closes[i-1];
+    if(c === null || p === null) continue;
+    const ch = c - p, gain = Math.max(ch, 0), loss = Math.max(-ch, 0);
+    if(i <= n){
+      g += gain; l += loss;
+      if(i === n){ ag = g/n; al = l/n; out[i] = al === 0 ? 100 : 100 - 100/(1 + ag/al); }
+    }else{
+      ag = (ag*(n-1) + gain)/n; al = (al*(n-1) + loss)/n;
+      out[i] = al === 0 ? 100 : 100 - 100/(1 + ag/al);
+    }
+  }
+  return out;
+}
+function stochSeries(high, low, close, n, d){
+  const raw = new Array(close.length).fill(null);
+  for(let i=n-1;i<close.length;i++){
+    let hh = -Infinity, ll = Infinity, ok = true;
+    for(let k=i-n+1;k<=i;k++){
+      if(high[k] === null || low[k] === null || close[k] === null){ ok = false; break; }
+      if(high[k] > hh) hh = high[k];
+      if(low[k] < ll) ll = low[k];
+    }
+    if(!ok || hh === ll) continue;
+    raw[i] = (close[i] - ll)/(hh - ll)*100;
+  }
+  return smaSeries(raw, d);
+}
+function cciSeries(high, low, close, n){
+  const tp = close.map((c, i)=> (c === null || high[i] === null || low[i] === null) ? null : (high[i]+low[i]+c)/3);
+  const sma = smaSeries(tp, n);
+  const out = new Array(close.length).fill(null);
+  for(let i=n-1;i<close.length;i++){
+    if(sma[i] === null || tp[i] === null) continue;
+    let md = 0, ok = true;
+    for(let k=i-n+1;k<=i;k++){ if(tp[k] === null){ ok = false; break; } md += Math.abs(tp[k] - sma[i]); }
+    if(!ok || md === 0) continue;
+    md /= n;
+    out[i] = (tp[i] - sma[i])/(0.015*md);
+  }
+  return out;
+}
+/* 주간 종가 20주 단순이동평균(마지막 주는 이번 주 최신 종가 포함) */
+function weeklyMa20Latest(dates, closes){
+  const wk = [];
+  for(let i=0;i<dates.length;i++){
+    if(closes[i] === null) continue;
+    const t = Date.parse(dates[i] + "T00:00:00Z");
+    if(!isFinite(t)) continue;
+    const d = new Date(t);
+    const dow = (d.getUTCDay() + 6) % 7;
+    const key = new Date(t - dow*86400000).toISOString().slice(0,10);
+    if(wk.length && wk[wk.length-1].key === key) wk[wk.length-1].close = closes[i];
+    else wk.push({key:key, close:closes[i]});
+  }
+  if(wk.length < 20) return null;
+  let s = 0;
+  for(let i=wk.length-20;i<wk.length;i++) s += wk[i].close;
+  return s / 20;
+}
+
+function buildSignalIndicators(ohlcv, code){
+  const sym = ohlcv && ohlcv.symbols ? ohlcv.symbols[code] : null;
+  if(!sym || !Array.isArray(ohlcv.dates)) return null;
+  const dates = ohlcv.dates;
+  const o = sym.open || [], h = sym.high || [], l = sym.low || [], c = sym.close || [], v = sym.volume || [];
+  if(c.length !== dates.length) return null;
+  const ma5 = smaSeries(c, 5), ma20 = smaSeries(c, 20), ma60 = smaSeries(c, 60), ma100 = smaSeries(c, 100);
+  const bbSd = stdSeries(c, 20);
+  const bbM = ma20;
+  const bbU = bbM.map((m, i)=> (m === null || bbSd[i] === null) ? null : m + 2*bbSd[i]);
+  const bbL = bbM.map((m, i)=> (m === null || bbSd[i] === null) ? null : m - 2*bbSd[i]);
+  const rsi = rsiSeries(c, 14);
+  const k = stochSeries(h, l, c, 14, 3);
+  const cci = cciSeries(h, l, c, 20);
+  const n = c.length;
+  const pctB = new Array(n).fill(null);
+  const sig = new Array(n).fill("");
+  const buyN = new Array(n).fill(0);
+  const hotN = new Array(n).fill(0);
+  for(let i=0;i<n;i++){
+    if(c[i] === null) continue;
+    if(bbL[i] !== null && bbU[i] !== null && bbU[i] > bbL[i]) pctB[i] = (c[i] - bbL[i])/(bbU[i] - bbL[i])*100;
+    const above = ma100[i] === null ? true : c[i] >= ma100[i];
+    const set = above ? SIGNAL_DIP : SIGNAL_PANIC;
+    let bn = 0;
+    if(pctB[i] !== null) bn += pctB[i] <= set.boll ? 1 : 0;
+    if(k[i] !== null) bn += k[i] <= set.stoch ? 1 : 0;
+    if(cci[i] !== null) bn += cci[i] <= set.cci ? 1 : 0;
+    if(rsi[i] !== null) bn += rsi[i] <= set.rsi ? 1 : 0;
+    buyN[i] = bn;
+    let hn = 0;
+    if(pctB[i] !== null) hn += pctB[i] >= SIGNAL_HOT.boll ? 1 : 0;
+    if(k[i] !== null) hn += k[i] >= SIGNAL_HOT.stoch ? 1 : 0;
+    if(cci[i] !== null) hn += cci[i] >= SIGNAL_HOT.cci ? 1 : 0;
+    if(rsi[i] !== null) hn += rsi[i] >= SIGNAL_HOT.rsi ? 1 : 0;
+    hotN[i] = hn;
+    if(ma100[i] !== null){
+      if(hn >= 3) sig[i] = "hot";
+      else if(!above && bn >= 4) sig[i] = "panic";
+      else if(above && bn >= 3) sig[i] = "dip";
+    }
+  }
+  return {code:code, dates:dates, o:o, h:h, l:l, c:c, v:v, ma5:ma5, ma20:ma20, ma60:ma60, ma100:ma100,
+    bbU:bbU, bbM:bbM, bbL:bbL, rsi:rsi, k:k, cci:cci, pctB:pctB, sig:sig, buyN:buyN, hotN:hotN};
+}
+
+function computeSignal(ind){
+  const n = ind.c.length;
+  let idx = n - 1;
+  while(idx >= 0 && (ind.c[idx] === null || ind.ma100[idx] === null)) idx--;
+  if(idx < 0) return null;
+  const close = ind.c[idx];
+  const prev = idx > 0 ? ind.c[idx-1] : null;
+  const ma100 = ind.ma100[idx];
+  const above = close >= ma100;
+  const bbU = ind.bbU[idx], bbL = ind.bbL[idx];
+  const pctB = ind.pctB[idx], rsi = ind.rsi[idx], k = ind.k[idx], cci = ind.cci[idx];
+  const buySet = above ? SIGNAL_DIP : SIGNAL_PANIC;
+  const buyN = ind.buyN[idx] || 0;
+  const hotN = ind.hotN[idx] || 0;
+
+  let hi60 = -Infinity;
+  for(let j=Math.max(0, idx-59); j<=idx; j++){ if(ind.h[j] !== null && ind.h[j] > hi60) hi60 = ind.h[j]; }
+  const dd = hi60 > 0 ? (close/hi60 - 1)*100 : 0;
+  const clamp100 = x => Math.max(0, Math.min(100, x));
+  const sTrend = clamp100(55 - ((close/ma100 - 1)*100)*4);
+  const sRsi = rsi === null ? 50 : clamp100(55 - (rsi - 50)*1.5);
+  const sBoll = pctB === null ? 50 : clamp100(55 - (pctB - 55)*0.85);
+  const sStoch = k === null ? 50 : clamp100(55 - (k - 55)*0.7);
+  const sCci = cci === null ? 50 : clamp100(55 - cci*0.2);
+  const sDd = clamp100(45 + (-dd)*2.4);
+  const score = Math.round(0.22*sTrend + 0.22*sRsi + 0.18*sBoll + 0.14*sStoch + 0.14*sCci + 0.10*sDd);
+
+  let state, action, explain;
+  if(hotN >= 3){
+    state = "hot"; action = "과열 · 채권/현금 대기";
+    explain = "단기간에 많이 올라온 과열 구간이에요. 새로 담기보다 리밸런싱으로 비중을 점검하고 채권·현금 비중을 지켜볼 때예요.";
+  }else if(!above && buyN >= 4){
+    state = "panic"; action = "찐공포 분할매수";
+    explain = "많이 빠진 공포 구간이에요. 한 번에 몰아넣지 말고 여러 번 나눠서 조금씩 담아보세요.";
+  }else if(buyN >= 3){
+    state = "dip"; action = "눌림 추가매수";
+    explain = "평소보다 조금 더 내려온 자리예요. 이번 달 적립에서 이 종목 비중을 조금 늘려볼 수 있어요.";
+  }else{
+    state = "calm"; action = "평소 적립";
+    explain = "가격이 크게 튀지 않은 보통 자리예요. 정해 둔 비율대로 평소처럼 적립하면 됩니다.";
+  }
+
+  const week20 = weeklyMa20Latest(ind.dates, ind.c);
+  const firstIsNow = close <= bbL;
+  const first = firstIsNow ? close : bbL;
+  const second = first * 0.92;
+  return {
+    idx:idx, close:close, prev:prev, ma100:ma100, week20:week20, above:above,
+    ma100Pct: (close/ma100 - 1)*100,
+    week20Pct: week20 ? (close/week20 - 1)*100 : null,
+    pctB:pctB, k:k, cci:cci, rsi:rsi,
+    buySetName: above ? "눌림" : "패닉", buySet: buySet, buyN:buyN, hotN:hotN,
+    score:score, state:state, action:action, explain:explain,
+    levels: {
+      first:first, firstNote: firstIsNow ? "지금이 볼밴 아래" : "볼밴 하단",
+      second:second,
+      hot:bbU, hotNote: close >= bbU ? "이미 돌파 · 비중 점검" : "볼밴 상단 · 리밸런싱 검토",
+      ma100:ma100
+    }
+  };
+}
+
+function macroWarnCount(macro){
+  if(!macro || !macro.latest) return null;
+  let n = 0, any = false;
+  MACRO_ITEMS.forEach(it=>{
+    const lat = macro.latest[it.key];
+    if(lat && typeof lat.value === "number"){ any = true; if(it.lv(lat.value) === 2) n++; }
+  });
+  return any ? n : null;
+}
+
+function loadSignalData(){
+  if(sigData.loading) return;
+  sigData.loading = true;
+  sigData.errMsg = "";
+  const getJson = url => fetch(url, {cache:"no-store"}).then(r=>{ if(!r.ok) throw new Error(url + " HTTP " + r.status); return r.json(); });
+  Promise.all([
+    getJson("ohlcv.json"),
+    getJson("macro.json").catch(()=> null)
+  ]).then(res=>{
+    const ohlcv = res[0], macro = res[1];
+    if(!ohlcv || !ohlcv.symbols || !Array.isArray(ohlcv.dates)) throw new Error("ohlcv.json 형식이 올바르지 않아요");
+    sigData.ohlcv = ohlcv;
+    sigData.macro = (macro && macro.latest) ? macro : null;
+    sigData.loaded = true;
+  }).catch(e=>{
+    sigData.loaded = true;
+    sigData.ohlcv = null;
+    sigData.macro = null;
+    sigData.errMsg = String((e && e.message) || e || "");
+  }).then(()=>{
+    sigData.loading = false;
+    if(mode === "signal") renderSignal();
+  });
+}
+
+function sigSetPeriod(p){
+  if(!sigInd) return;
+  sigPeriod = p;
+  const total = sigInd.dates.length;
+  sigView.count = p === 0 ? total : Math.min(p, total);
+  sigView.start = total - sigView.count;
+  document.querySelectorAll(".sig-pill[data-sig-per]").forEach(b=>{
+    b.classList.toggle("on", Number(b.dataset.sigPer) === p);
+  });
+  sigRedraw();
+}
+function sigZoom(factor){
+  if(!sigInd) return;
+  const total = sigInd.dates.length;
+  const old = sigView.count;
+  let nc = Math.round(old * factor);
+  nc = Math.max(20, Math.min(total, nc));
+  if(nc === old) return;
+  const center = sigView.start + old/2;
+  sigView.count = nc;
+  sigView.start = Math.max(0, Math.min(total - nc, Math.round(center - nc/2)));
+  sigRedraw();
+}
+function sigPan(dir){
+  if(!sigInd) return;
+  const total = sigInd.dates.length;
+  const sh = Math.max(1, Math.round(sigView.count * 0.5));
+  sigView.start = Math.max(0, Math.min(total - sigView.count, sigView.start + dir*sh));
+  sigRedraw();
+}
+
+function roundRectPath(ctx, x, y, w, h, r){
+  const rr = Math.min(r, w/2, h/2);
+  ctx.beginPath();
+  ctx.moveTo(x + rr, y);
+  ctx.arcTo(x + w, y, x + w, y + h, rr);
+  ctx.arcTo(x + w, y + h, x, y + h, rr);
+  ctx.arcTo(x, y + h, x, y, rr);
+  ctx.arcTo(x, y, x + w, y, rr);
+  ctx.closePath();
+}
+function drawLinePts(ctx, arr, start, end, X, Y, color, width, dash){
+  ctx.strokeStyle = color; ctx.lineWidth = width || 1;
+  ctx.setLineDash(dash || []);
+  ctx.beginPath();
+  let pen = false;
+  for(let i=start;i<end;i++){
+    const v = arr[i];
+    if(v === null || v === undefined){ pen = false; continue; }
+    if(!pen){ ctx.moveTo(X(i), Y(v)); pen = true; }
+    else ctx.lineTo(X(i), Y(v));
+  }
+  ctx.stroke();
+  ctx.setLineDash([]);
+}
+
+function sigRedraw(){
+  if(!sigInd || !sigCalc) return;
+  const cv = $("sigChart");
+  if(!cv) return;
+  const total = sigInd.dates.length;
+  sigView.count = Math.max(20, Math.min(total, sigView.count));
+  sigView.start = Math.max(0, Math.min(total - sigView.count, Math.round(sigView.start)));
+  const start = sigView.start, count = sigView.count, end = start + count;
+
+  const cssW = Math.max(240, Math.round(cv.clientWidth || 340));
+  const cssH = 352;
+  const dpr = Math.min(window.devicePixelRatio || 1, 3);
+  if(cv.width !== Math.round(cssW*dpr) || cv.height !== Math.round(cssH*dpr)){
+    cv.width = Math.round(cssW*dpr); cv.height = Math.round(cssH*dpr);
+  }
+  cv.style.height = cssH + "px";
+  const ctx = cv.getContext("2d");
+  if(!ctx) return;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, cssW, cssH);
+
+  const fontS = "10px -apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif";
+  const padL = 4, padR = 54, top = 8;
+  const priceH = 212, volH = 28, gap = 16, rsiH = 70;
+  const rsiTop = top + priceH + gap;
+  const xLabelY = rsiTop + rsiH + 7;
+  const plotW = cssW - padL - padR;
+  const step = plotW / count;
+  const X = i => padL + (i - start + 0.5) * step;
+
+  let yMin = Infinity, yMax = -Infinity;
+  for(let i=start;i<end;i++){
+    const lo = sigInd.l[i], hi = sigInd.h[i];
+    if(lo !== null && lo !== undefined && lo < yMin) yMin = lo;
+    if(hi !== null && hi !== undefined && hi > yMax) yMax = hi;
+  }
+  if(!isFinite(yMin) || !isFinite(yMax) || !(yMax > yMin)) return;
+  const baseRange = yMax - yMin;
+  const lineArrs = [];
+  if(sigOpts.bb) lineArrs.push(sigInd.bbU, sigInd.bbL);
+  if(sigOpts.ma) lineArrs.push(sigInd.ma5, sigInd.ma20, sigInd.ma60, sigInd.ma100);
+  lineArrs.forEach(arr=>{
+    for(let i=start;i<end;i++){
+      const v = arr[i];
+      if(v === null || v === undefined) continue;
+      if(v < yMin) yMin = v;
+      if(v > yMax) yMax = v;
+    }
+  });
+  const lv = sigCalc.levels;
+  let levels = [];
+  if(sigOpts.levels){
+    levels = [
+      {v: lv.first, c: "#3ddc97", lab: "1차"},
+      {v: lv.second, c: "#2fb487", lab: "2차"},
+      {v: lv.hot, c: "#ffb84d", lab: "과열"}
+    ].filter(o=> isFinite(o.v) && o.v >= yMin - baseRange*0.12 && o.v <= yMax + baseRange*0.12);
+    levels.forEach(o=>{ if(o.v < yMin) yMin = o.v; if(o.v > yMax) yMax = o.v; });
+  }
+  const padY = (yMax - yMin) * 0.07;
+  yMin -= padY; yMax += padY;
+  const Y = v => top + (yMax - v)/(yMax - yMin) * priceH;
+
+  ctx.font = fontS; ctx.textBaseline = "middle";
+  for(let g=0; g<=4; g++){
+    const v = yMax - (yMax - yMin)*g/4;
+    const y = Math.round(Y(v)) + 0.5;
+    ctx.strokeStyle = "#232838"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y); ctx.stroke();
+    ctx.fillStyle = "#7c869c"; ctx.textAlign = "left";
+    ctx.fillText(Math.round(v).toLocaleString("ko-KR"), padL + plotW + 5, y);
+  }
+
+  // 거래량 (옅게, 가격 영역 아래쪽)
+  let maxVol = 1;
+  for(let i=start;i<end;i++){ const vv = sigInd.v[i]; if(vv !== null && vv !== undefined && vv > maxVol) maxVol = vv; }
+  const bw = Math.max(1, step * 0.62);
+  for(let i=start;i<end;i++){
+    const vv = sigInd.v[i];
+    if(vv === null || vv === undefined) continue;
+    const hgt = Math.max(1, (vv/maxVol) * volH);
+    const up = sigInd.c[i] !== null && sigInd.o[i] !== null && sigInd.c[i] >= sigInd.o[i];
+    ctx.fillStyle = up ? "rgba(255,123,138,0.15)" : "rgba(91,156,255,0.17)";
+    ctx.fillRect(X(i) - bw/2, top + priceH - hgt, bw, hgt);
+  }
+
+  // 볼린저 밴드(20,2)
+  if(sigOpts.bb){
+    ctx.beginPath();
+    let pen = false;
+    for(let i=start;i<end;i++){ const v = sigInd.bbU[i]; if(v === null) continue; if(!pen){ ctx.moveTo(X(i), Y(v)); pen = true; } else ctx.lineTo(X(i), Y(v)); }
+    if(pen){
+      for(let i=end-1;i>=start;i--){ const v = sigInd.bbL[i]; if(v === null) continue; ctx.lineTo(X(i), Y(v)); }
+      ctx.closePath();
+      ctx.fillStyle = "rgba(150,165,200,0.07)";
+      ctx.fill();
+    }
+    drawLinePts(ctx, sigInd.bbU, start, end, X, Y, "#5d6b86", 1, []);
+    drawLinePts(ctx, sigInd.bbL, start, end, X, Y, "#5d6b86", 1, []);
+    drawLinePts(ctx, sigInd.bbM, start, end, X, Y, "#4e5a72", 1, [3,3]);
+  }
+
+  // 캔들
+  const cw = Math.max(1, Math.min(7, step * 0.62));
+  for(let i=start;i<end;i++){
+    const o = sigInd.o[i], hh = sigInd.h[i], ll = sigInd.l[i], c = sigInd.c[i];
+    if(o === null || hh === null || ll === null || c === null) continue;
+    const up = c >= o;
+    const col = up ? "#ff7b8a" : "#5b9cff";
+    const x = X(i);
+    ctx.strokeStyle = col; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(Math.round(x) + 0.5, Y(hh)); ctx.lineTo(Math.round(x) + 0.5, Y(ll)); ctx.stroke();
+    const yO = Y(o), yC = Y(c);
+    const yTop = Math.min(yO, yC), hgt = Math.max(1, Math.abs(yC - yO));
+    if(up){
+      ctx.fillStyle = "rgba(255,123,138,0.22)";
+      ctx.fillRect(x - cw/2, yTop, cw, hgt);
+      if(cw >= 2) ctx.strokeRect(x - cw/2, yTop, cw, hgt);
+    }else{
+      ctx.fillStyle = col;
+      ctx.fillRect(x - cw/2, yTop, cw, hgt);
+    }
+  }
+
+  // 이동평균 5·20·60·100
+  if(sigOpts.ma){
+    drawLinePts(ctx, sigInd.ma5, start, end, X, Y, "#f5c451", 1.2, []);
+    drawLinePts(ctx, sigInd.ma20, start, end, X, Y, "#4fc3f7", 1.2, []);
+    drawLinePts(ctx, sigInd.ma60, start, end, X, Y, "#b388ff", 1.2, []);
+    drawLinePts(ctx, sigInd.ma100, start, end, X, Y, "#e6e9f2", 1.4, []);
+  }
+
+  // 기준선 1차·2차·과열
+  levels.forEach(o=>{
+    const y = Math.round(Y(o.v)) + 0.5;
+    ctx.strokeStyle = o.c; ctx.lineWidth = 1; ctx.setLineDash([4,4]);
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y); ctx.stroke();
+    ctx.setLineDash([]);
+    const txt = o.lab + " " + sigFmtPrice(o.v);
+    ctx.font = fontS;
+    const tw = ctx.measureText(txt).width;
+    const bx = padL + plotW - tw - 11;
+    const by = Math.max(top, Math.min(top + priceH - 15, y - 8));
+    ctx.fillStyle = o.c;
+    roundRectPath(ctx, bx, by, tw + 8, 15, 4); ctx.fill();
+    ctx.fillStyle = "#0f1117"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+    ctx.fillText(txt, bx + 4, by + 8);
+  });
+
+  // 신호 표시 (패닉 / 눌림 / 과열) — 뭉친 구간은 시작 지점에만, 글자는 간격이 될 때만
+  if(sigOpts.signals){
+    ctx.font = fontS; ctx.textBaseline = "middle";
+    let prevSig = "";
+    let lastLabX = -1e9;
+    for(let i=start;i<end;i++){
+      const s = sigInd.sig[i];
+      if(s && s !== prevSig && sigInd.c[i] !== null){
+        const x = X(i);
+        if(s === "panic" || s === "dip"){
+          const col = s === "panic" ? "#3ddc97" : "#8fe0c0";
+          const px = Math.min(padL + plotW - 14, Math.max(padL + 14, x));
+          const py = Math.min(top + priceH - 14, Math.max(top + 10, Y(sigInd.l[i]) + 13));
+          ctx.fillStyle = col;
+          ctx.beginPath(); ctx.arc(x, Y(sigInd.l[i]) + 3, 2.5, 0, Math.PI*2); ctx.fill();
+          if(x - lastLabX >= 36){
+            ctx.textAlign = "center";
+            ctx.fillText(s === "panic" ? "패닉" : "눌림", px, py);
+            lastLabX = x;
+          }
+        }else if(s === "hot"){
+          const px = Math.min(padL + plotW - 14, Math.max(padL + 14, x));
+          const py = Math.max(top + 10, Y(sigInd.h[i]) - 13);
+          ctx.fillStyle = "#ffb84d";
+          ctx.beginPath(); ctx.arc(x, Y(sigInd.h[i]) - 3, 2.5, 0, Math.PI*2); ctx.fill();
+          if(x - lastLabX >= 36){
+            ctx.textAlign = "center";
+            ctx.fillText("과열", px, py);
+            lastLabX = x;
+          }
+        }
+      }
+      prevSig = s || "";
+    }
+  }
+
+  // RSI(14) 서브 차트
+  ctx.fillStyle = "#10131b";
+  roundRectPath(ctx, padL, rsiTop, plotW, rsiH, 6); ctx.fill();
+  const RY = v => rsiTop + (100 - Math.max(0, Math.min(100, v)))/100 * rsiH;
+  ctx.font = fontS; ctx.textBaseline = "middle";
+  [70, 30].forEach(v=>{
+    ctx.strokeStyle = v === 70 ? "rgba(255,123,138,0.55)" : "rgba(91,156,255,0.55)";
+    ctx.lineWidth = 1; ctx.setLineDash([3,3]);
+    ctx.beginPath(); ctx.moveTo(padL, Math.round(RY(v)) + 0.5); ctx.lineTo(padL + plotW, Math.round(RY(v)) + 0.5); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "#7c869c"; ctx.textAlign = "left";
+    ctx.fillText(String(v), padL + plotW + 5, RY(v));
+  });
+  ctx.fillStyle = "#7c869c"; ctx.textAlign = "left";
+  ctx.fillText("RSI 14", padL + 6, rsiTop + 9);
+  drawLinePts(ctx, sigInd.rsi, start, end, X, RY, "#ffb84d", 1.4, []);
+  for(let i=end-1;i>=start;i--){
+    if(sigInd.rsi[i] !== null){
+      ctx.fillStyle = "#ffb84d";
+      ctx.beginPath(); ctx.arc(X(i), RY(sigInd.rsi[i]), 2.5, 0, Math.PI*2); ctx.fill();
+      break;
+    }
+  }
+
+  // 날짜 눈금
+  ctx.fillStyle = "#7c869c"; ctx.font = fontS; ctx.textBaseline = "top"; ctx.textAlign = "center";
+  const ticks = Math.min(4, count);
+  const firstYear = String(sigInd.dates[start] || "").slice(0,4);
+  const lastYear = String(sigInd.dates[end-1] || "").slice(0,4);
+  for(let t=0;t<ticks;t++){
+    const i = start + Math.round((count - 1) * (ticks === 1 ? 0 : t/(ticks-1)));
+    const ds = String(sigInd.dates[i] || "");
+    let lab = ds.slice(5).replace("-", "/");
+    if(t === 0 && firstYear !== lastYear) lab = ds.slice(2,4) + "/" + lab;
+    const x = Math.max(padL + 22, Math.min(padL + plotW - 22, X(i)));
+    ctx.fillText(lab, x, xLabelY);
+  }
+
+  const rng = $("sigRange");
+  if(rng) rng.textContent = sigInd.dates[start] + " ~ " + sigInd.dates[end-1] + " · " + count + "봉";
+}
+
+function renderSignal(){
+  const box = $("sigBody");
+  if(!box) return;
+  box.textContent = "";
+  if(!sigData.loaded){
+    if(!sigData.loading) loadSignalData();
+    box.appendChild(el("div","card","신호 데이터를 불러오는 중이에요…"));
+    return;
+  }
+  const ohlcv = sigData.ohlcv;
+  const macro = sigData.macro;
+  if(!ohlcv || !ohlcv.symbols || !Array.isArray(ohlcv.dates)){
+    const c = el("div","card");
+    c.appendChild(el("b","","신호 데이터를 불러오지 못했어요"));
+    c.appendChild(el("div","hint", sigData.errMsg ? ("원인: " + sigData.errMsg) : "ohlcv.json을 읽지 못했습니다."));
+    const b = el("button","","다시 불러오기");
+    b.type = "button";
+    b.style.marginTop = "10px";
+    b.addEventListener("click", ()=>{ sigData.loaded = false; loadSignalData(); });
+    c.appendChild(b);
+    box.appendChild(c);
+    return;
+  }
+
+  const list = etfs.filter(e=> e.code && ohlcv.symbols[e.code]);
+  if(!list.length){
+    box.appendChild(el("div","card","이 계좌의 종목 중 일봉 데이터(ohlcv.json)가 있는 종목이 없어요."));
+    return;
+  }
+  if(!list.some(e=> e.code === sigCode)) sigCode = list[0].code;
+  const curEtf = list.filter(e=> e.code === sigCode)[0];
+
+  // 1) 종목 칩
+  const chips = el("div","sig-chips");
+  chips.setAttribute("role","tablist");
+  chips.setAttribute("aria-label","분석할 종목");
+  list.forEach(e=>{
+    const b = el("button","sig-chip" + (e.code === sigCode ? " active" : ""), sigChipName(e.name));
+    b.type = "button";
+    b.setAttribute("role","tab");
+    b.setAttribute("aria-selected", e.code === sigCode ? "true" : "false");
+    b.addEventListener("click", ()=>{
+      if(sigCode === e.code) return;
+      sigCode = e.code;
+      sigPeriod = 120;
+      renderSignal();
+    });
+    chips.appendChild(b);
+  });
+  box.appendChild(chips);
+
+  const ind = buildSignalIndicators(ohlcv, sigCode);
+  const calc = ind ? computeSignal(ind) : null;
+  if(!ind || !calc){
+    box.appendChild(el("div","card","이 종목은 계산에 필요한 일봉 데이터가 부족해요."));
+    return;
+  }
+  sigInd = ind;
+  sigCalc = calc;
+  const total = ind.dates.length;
+  sigView.count = sigPeriod === 0 ? total : Math.min(sigPeriod, total);
+  sigView.start = total - sigView.count;
+  const mw = macroWarnCount(macro);
+
+  // 2) 3초 판단 카드
+  const jc = el("div","card sig-judge");
+  jc.dataset.state = calc.state;
+  const jtop = el("div","sig-jtop");
+  const jleft = el("div","sig-jleft");
+  jleft.appendChild(el("div","sig-kicker","3초 판단 · " + curEtf.name));
+  jleft.appendChild(el("div","sig-action", calc.action));
+  jtop.appendChild(jleft);
+  const sw = el("div","sig-score-wrap");
+  const scoreLine = el("div");
+  scoreLine.appendChild(el("span","sig-score", String(calc.score)));
+  scoreLine.appendChild(el("span","sig-score-den","/100"));
+  sw.appendChild(scoreLine);
+  sw.appendChild(el("div","sig-score-cap","매수 매력도"));
+  jtop.appendChild(sw);
+  jc.appendChild(jtop);
+
+  const badges = el("div","sig-badges");
+  badges.appendChild(sigBadge((calc.above ? "100일선 위 " : "100일선 아래 ") + "(" + pctSign(calc.ma100Pct) + ")", calc.above ? "info" : "warn"));
+  badges.appendChild(sigBadge(calc.buySetName + " " + calc.buyN + "/4", calc.buyN >= 4 ? "ok" : (calc.buyN >= 3 ? "warn" : "")));
+  badges.appendChild(sigBadge("과열 " + calc.hotN + "/4", calc.hotN >= 3 ? "bad" : (calc.hotN === 2 ? "warn" : "")));
+  badges.appendChild(sigBadge(mw === null ? "거시 경고 –" : ("거시 경고 " + mw + "/4"), mw === null ? "" : (mw === 0 ? "ok" : (mw <= 2 ? "warn" : "bad"))));
+  jc.appendChild(badges);
+
+  const lvls = el("div","sig-lvls");
+  const pc = v => (v/calc.close - 1)*100;
+  const mkLvl = (label, price, pctVsClose, note)=>{
+    const d = el("div","sig-lvl");
+    d.appendChild(el("div","sig-lvl-t", label));
+    d.appendChild(el("div","sig-lvl-v", won(price)));
+    const p = el("div","sig-lvl-p", pctSign(pctVsClose));
+    p.style.color = pctVsClose > 0.05 ? "#ff7b8a" : (pctVsClose < -0.05 ? "#5b9cff" : "var(--muted)");
+    d.appendChild(p);
+    d.appendChild(el("div","sig-lvl-s", note));
+    return d;
+  };
+  lvls.appendChild(mkLvl("1차 추가매수", calc.levels.first, pc(calc.levels.first), calc.levels.firstNote));
+  lvls.appendChild(mkLvl("2차 깊은 바닥", calc.levels.second, pc(calc.levels.second), "1차 −8%"));
+  lvls.appendChild(mkLvl("과열 경계", calc.levels.hot, pc(calc.levels.hot), calc.levels.hotNote));
+  lvls.appendChild(mkLvl("장기선", calc.levels.ma100, pc(calc.levels.ma100), "100일선"));
+  jc.appendChild(lvls);
+
+  const ex = el("div","sig-explain");
+  ex.appendChild(el("b","", calc.action));
+  ex.appendChild(document.createTextNode(" — " + calc.explain));
+  if(mw !== null && mw >= 2){
+    ex.appendChild(document.createTextNode(" 거시 경고가 " + mw + "개라 추가매수는 나눠서 조금씩만 하는 게 안전해요."));
+  }
+  jc.appendChild(ex);
+
+  const det = document.createElement("details");
+  det.className = "sig-def";
+  const sum = document.createElement("summary");
+  sum.textContent = "참고용 방어 기준 보기 (손절가 아님)";
+  det.appendChild(sum);
+  const defList = el("ul","sig-def-list");
+  [
+    "연금 적립은 오래 모으는 돈이라 개별주처럼 손절가로 자르지 않아요. 아래는 참고용 기준이에요.",
+    "2차 깊은 바닥(" + won(calc.levels.second) + ")까지 내려가면 그달 추가 매수는 쉬고, 다음 달 정해진 적립만 이어가는 선으로 삼을 수 있어요.",
+    "100일선(" + won(calc.levels.ma100) + ") 아래에서는 추세가 약한 구간이라 한 번에 큰 금액을 넣지 않아요.",
+    "과열 경계(" + won(calc.levels.hot) + ") 위에서는 새로 더 담기보다 비중을 점검해 균형을 맞추는 쪽을 봅니다."
+  ].forEach(t=> defList.appendChild(el("li","", t)));
+  det.appendChild(defList);
+  jc.appendChild(det);
+  box.appendChild(jc);
+
+  // 3) 거시 방어 미니 바
+  const mc = el("div","card");
+  const mhead = el("div","sig-sec-head");
+  mhead.appendChild(el("b","", "거시 방어 지표"));
+  mhead.appendChild(el("span","sig-sec-side", macro && macro.latest ? ("기준 " + (macro.asOf || "")) : "데이터 없음"));
+  mc.appendChild(mhead);
+  const mg = el("div","sig-macro");
+  MACRO_ITEMS.forEach(it=>{
+    const lat = macro && macro.latest ? macro.latest[it.key] : null;
+    const cell = el("div","sig-mcell");
+    const mt = el("div","sig-mtop");
+    mt.appendChild(el("span","sig-mname", it.name));
+    let lv = null;
+    if(lat && typeof lat.value === "number"){
+      lv = it.lv(lat.value);
+      mt.appendChild(sigBadge(MACRO_LV[lv], MACRO_LV_CLS[lv]));
+    }else{
+      mt.appendChild(sigBadge("없음", ""));
+    }
+    cell.appendChild(mt);
+    if(lat && typeof lat.value === "number"){
+      const mv = el("div","sig-mval");
+      mv.appendChild(el("span","", it.fmt(lat.value)));
+      if(lat.changePct !== null && lat.changePct !== undefined){
+        const zero = Math.abs(lat.changePct) < 0.005;
+        mv.appendChild(el("span","sig-mchg " + (zero ? "" : (lat.changePct > 0 ? "up" : "down")), sigChangeText(lat.changePct)));
+      }
+      cell.appendChild(mv);
+      cell.appendChild(el("div","sig-msub", it.note[lv]));
+      if(lat.date) cell.appendChild(el("div","sig-mdate", lat.date));
+    }else{
+      cell.appendChild(el("div","sig-mval","–"));
+      cell.appendChild(el("div","sig-msub","불러오지 못했어요"));
+    }
+    mg.appendChild(cell);
+  });
+  mc.appendChild(mg);
+  const refs = [["sp500","S&P 500"],["nasdaq","나스닥"],["kospi","코스피"]].filter(r=> macro && macro.latest && macro.latest[r[0]] && typeof macro.latest[r[0]].value === "number");
+  if(refs.length){
+    const ref = el("div","sig-ref");
+    ref.appendChild(el("b","", "참고 지수 "));
+    refs.forEach((r, i)=>{
+      const lat = macro.latest[r[0]];
+      if(i) ref.appendChild(document.createTextNode("  ·  "));
+      ref.appendChild(document.createTextNode(r[1] + " "));
+      ref.appendChild(el("b","", lat.value >= 1000 ? Math.round(lat.value).toLocaleString("ko-KR") : lat.value.toFixed(2)));
+      if(lat.changePct !== null && lat.changePct !== undefined){
+        const zero = Math.abs(lat.changePct) < 0.005;
+        ref.appendChild(el("span", zero ? "" : (lat.changePct > 0 ? "up" : "down"), " " + sigChangeText(lat.changePct)));
+      }
+    });
+    mc.appendChild(ref);
+  }
+  mc.appendChild(el("div","hint", macro ? ("macro.json 갱신 " + (macro.updatedAtKst || macro.asOf || "")) : "macro.json을 불러오지 못했어요."));
+  box.appendChild(mc);
+
+  // 4) 차트 카드
+  const cc = el("div","card");
+  const chead = el("div","sig-sec-head");
+  const ctitle = el("div","sig-chart-title");
+  ctitle.appendChild(el("b","", curEtf.name));
+  ctitle.appendChild(el("span","code", curEtf.code));
+  chead.appendChild(ctitle);
+  chead.appendChild(el("span","sig-sec-side", "일봉 · " + (ind.dates[calc.idx] || "")));
+  cc.appendChild(chead);
+
+  const prow = el("div","sig-prow");
+  prow.appendChild(el("span","sig-px", won(calc.close)));
+  if(calc.prev !== null && calc.prev > 0){
+    const d = calc.close - calc.prev;
+    prow.appendChild(el("span","sig-pchg " + (d > 0 ? "up" : (d < 0 ? "down" : "")),
+      (d > 0 ? "▲" : (d < 0 ? "▼" : "")) + Math.abs(d).toLocaleString("ko-KR") + "원 (" + (d > 0 ? "+" : "") + (d/calc.prev*100).toFixed(2) + "%)"));
+  }
+  prow.appendChild(el("span","sig-pdate", "기준일 " + (ind.dates[calc.idx] || "")));
+  cc.appendChild(prow);
+
+  const per = el("div","sig-pills");
+  per.setAttribute("aria-label","기간");
+  [["60일",60],["120일",120],["250일",250],["전체",0]].forEach(p=>{
+    const b = el("button","sig-pill" + (sigPeriod === p[1] ? " on" : ""), p[0]);
+    b.type = "button";
+    b.dataset.sigPer = String(p[1]);
+    b.addEventListener("click", ()=> sigSetPeriod(p[1]));
+    per.appendChild(b);
+  });
+  cc.appendChild(per);
+
+  const tg = el("div","sig-pills");
+  tg.setAttribute("aria-label","표시");
+  [["이동평균(5·20·60·100)","ma"],["볼린저","bb"],["신호","signals"],["기준선","levels"]].forEach(o=>{
+    const b = el("button","sig-pill" + (sigOpts[o[1]] ? " on" : ""), o[0]);
+    b.type = "button";
+    b.dataset.sigOpt = o[1];
+    b.setAttribute("aria-pressed", sigOpts[o[1]] ? "true" : "false");
+    b.addEventListener("click", ()=>{
+      sigOpts[o[1]] = !sigOpts[o[1]];
+      b.classList.toggle("on", sigOpts[o[1]]);
+      b.setAttribute("aria-pressed", sigOpts[o[1]] ? "true" : "false");
+      sigRedraw();
+    });
+    tg.appendChild(b);
+  });
+  cc.appendChild(tg);
+
+  const cv = document.createElement("canvas");
+  cv.id = "sigChart";
+  cv.className = "sig-canvas";
+  cv.setAttribute("role","img");
+  cv.setAttribute("aria-label", curEtf.name + " 일봉 캔들 차트와 RSI");
+  cc.appendChild(cv);
+
+  const ctrl = el("div","sig-ctrl");
+  const mkBtn = (label, title, fn)=>{
+    const b = el("button","", label);
+    b.type = "button";
+    if(title) b.title = title;
+    b.addEventListener("click", fn);
+    return b;
+  };
+  ctrl.appendChild(mkBtn("◀ 과거", "과거 쪽으로 이동", ()=> sigPan(-1)));
+  ctrl.appendChild(mkBtn("최근 ▶", "최근 쪽으로 이동", ()=> sigPan(1)));
+  ctrl.appendChild(mkBtn("＋", "확대", ()=> sigZoom(0.8)));
+  ctrl.appendChild(mkBtn("－", "축소", ()=> sigZoom(1.25)));
+  const rng = el("span","sig-range","");
+  rng.id = "sigRange";
+  ctrl.appendChild(rng);
+  cc.appendChild(ctrl);
+
+  const lg = el("div","sig-legend");
+  const mkl = (color, text)=>{
+    const s = el("span");
+    const i = document.createElement("i");
+    i.style.background = color;
+    s.appendChild(i);
+    s.appendChild(document.createTextNode(text));
+    return s;
+  };
+  lg.appendChild(mkl("#f5c451","MA5"));
+  lg.appendChild(mkl("#4fc3f7","MA20"));
+  lg.appendChild(mkl("#b388ff","MA60"));
+  lg.appendChild(mkl("#e6e9f2","MA100"));
+  lg.appendChild(mkl("#5d6b86","볼린저(20,2)"));
+  lg.appendChild(mkl("#3ddc97","1차·2차 기준선"));
+  lg.appendChild(mkl("#ffb84d","과열 경계·과열 신호"));
+  cc.appendChild(lg);
+
+  cv.addEventListener("pointerdown", ev=>{
+    if(!sigInd) return;
+    sigDrag = {x: ev.clientX, start: sigView.start, id: ev.pointerId};
+    try{ cv.setPointerCapture(ev.pointerId); }catch(e){}
+  });
+  cv.addEventListener("pointermove", ev=>{
+    if(!sigDrag || ev.pointerId !== sigDrag.id) return;
+    const dx = ev.clientX - sigDrag.x;
+    if(Math.abs(dx) < 4) return;
+    const plotW = Math.max(120, cv.clientWidth - 58);
+    const shift = Math.round(dx / plotW * sigView.count);
+    const t2 = sigInd.dates.length;
+    sigView.start = Math.max(0, Math.min(t2 - sigView.count, sigDrag.start - shift));
+    sigRedraw();
+  });
+  const endDrag = ev=>{ if(sigDrag && ev.pointerId === sigDrag.id) sigDrag = null; };
+  cv.addEventListener("pointerup", endDrag);
+  cv.addEventListener("pointercancel", endDrag);
+
+  box.appendChild(cc);
+
+  // 5) 지표 상세 기준 카드
+  const ic = el("div","card");
+  const ihead = el("div","sig-sec-head");
+  ihead.appendChild(el("b","", "어디서 매수하나 · 기준 4가지"));
+  ihead.appendChild(el("span","sig-sec-side", calc.buySetName + " 기준 · 100일선 " + (calc.above ? "위" : "아래")));
+  ic.appendChild(ihead);
+
+  const rg1 = el("div","sig-rg");
+  const h1 = el("div","sig-rg-head");
+  h1.appendChild(document.createTextNode("매수 기준 · 4개 모두 맞으면 " + calc.buySetName + " 4/4"));
+  h1.appendChild(sigBadge(calc.buyN + "/4", calc.buyN >= 4 ? "ok" : (calc.buyN >= 3 ? "warn" : "")));
+  rg1.appendChild(h1);
+  const ig1 = el("div","sig-inds");
+  [
+    {n:"볼린저 %B", v:calc.pctB, rule:calc.buySet.boll},
+    {n:"스토캐스틱 %K(14,3)", v:calc.k, rule:calc.buySet.stoch},
+    {n:"CCI(20)", v:calc.cci, rule:calc.buySet.cci},
+    {n:"RSI(14)", v:calc.rsi, rule:calc.buySet.rsi}
+  ].forEach(it=>{
+    const hit = it.v !== null && it.v <= it.rule;
+    const d = el("div","sig-ind" + (hit ? " hit" : ""));
+    const top = el("div","sig-ind-top");
+    top.appendChild(el("span","sig-ind-n", it.n));
+    top.appendChild(sigBadge(hit ? "충족" : "아님", hit ? "ok" : ""));
+    d.appendChild(top);
+    d.appendChild(el("div","sig-ind-v", it.v === null ? "–" : it.v.toFixed(1)));
+    d.appendChild(el("div","sig-ind-g", "기준 ≤ " + it.rule));
+    ig1.appendChild(d);
+  });
+  rg1.appendChild(ig1);
+  ic.appendChild(rg1);
+
+  const rg2 = el("div","sig-rg");
+  const h2 = el("div","sig-rg-head");
+  h2.appendChild(document.createTextNode("과열 기준 · 4개 중 3개 이상이면 과열"));
+  h2.appendChild(sigBadge(calc.hotN + "/4", calc.hotN >= 3 ? "bad" : (calc.hotN === 2 ? "warn" : "")));
+  rg2.appendChild(h2);
+  const ig2 = el("div","sig-inds");
+  [
+    {n:"볼린저 %B", v:calc.pctB, rule:SIGNAL_HOT.boll},
+    {n:"스토캐스틱 %K(14,3)", v:calc.k, rule:SIGNAL_HOT.stoch},
+    {n:"CCI(20)", v:calc.cci, rule:SIGNAL_HOT.cci},
+    {n:"RSI(14)", v:calc.rsi, rule:SIGNAL_HOT.rsi}
+  ].forEach(it=>{
+    const hit = it.v !== null && it.v >= it.rule;
+    const d = el("div","sig-ind" + (hit ? " hit-hot" : ""));
+    const top = el("div","sig-ind-top");
+    top.appendChild(el("span","sig-ind-n", it.n));
+    top.appendChild(sigBadge(hit ? "해당" : "아님", hit ? "warn" : ""));
+    d.appendChild(top);
+    d.appendChild(el("div","sig-ind-v", it.v === null ? "–" : it.v.toFixed(1)));
+    d.appendChild(el("div","sig-ind-g", "기준 ≥ " + it.rule));
+    ig2.appendChild(d);
+  });
+  rg2.appendChild(ig2);
+  ic.appendChild(rg2);
+
+  const flt = el("div","sig-filter");
+  flt.appendChild(document.createTextNode("100일선·20주선 필터 — 현재가 "));
+  flt.appendChild(el("b","", won(calc.close)));
+  flt.appendChild(document.createTextNode(" · 100일선 "));
+  flt.appendChild(el("b","", won(calc.ma100)));
+  flt.appendChild(document.createTextNode(" (" + (calc.above ? "위 " : "아래 ") + pctSign(calc.ma100Pct) + ")"));
+  if(calc.week20 !== null){
+    flt.appendChild(document.createTextNode(" · 20주선 "));
+    flt.appendChild(el("b","", won(calc.week20)));
+    flt.appendChild(document.createTextNode(" (" + (calc.close >= calc.week20 ? "위 " : "아래 ") + pctSign(calc.week20Pct) + ")"));
+  }else{
+    flt.appendChild(document.createTextNode(" · 20주선은 데이터가 20주가 안 돼 계산하지 않았어요"));
+  }
+  flt.appendChild(document.createTextNode(". 100일선 위에서는 완만한 눌림(≤12 / ≤22 / ≤−100 / ≤36), 아래에서는 깊은 패닉(≤2 / ≤15 / ≤−130 / ≤28) 기준을 씁니다."));
+  ic.appendChild(flt);
+
+  const notes = el("ul","sig-notes");
+  [
+    "매수 기준 4개: 볼린저 %B · 스토캐스틱 %K(14,3) · CCI(20) · RSI(14). 4개가 모두 맞을 때만 ‘눌림(또는 패닉) 4/4’로 표시해요.",
+    "과열 기준 4개(≥96 · ≥88 · ≥140 · ≥75) 중 3개 이상이면 ‘과열’로 보고, 새 매수보다 리밸런싱·대기를 권해요.",
+    "100일선·20주선은 추세 필터예요. 선 위/아래에 따라 매수 기준(눌림/패닉)이 바뀝니다.",
+    "데이터: ohlcv.json " + (ohlcv.asOf || "") + " (갱신 " + (ohlcv.updatedAtKst || "") + ")" + (macro && macro.asOf ? " · macro.json " + macro.asOf + " (갱신 " + (macro.updatedAtKst || "") + ")" : ""),
+    "투자 조언이 아닌 참고용 계산입니다. 실제 매수·매도는 증권사 앱에서 직접 해 주세요."
+  ].forEach(t=> notes.appendChild(el("li","", t)));
+  ic.appendChild(notes);
+  box.appendChild(ic);
+
+  // 6) 기존 탭 연결
+  const fc = el("div","card");
+  const go = el("button","sig-go","이번 달 배분·리밸런싱으로 →");
+  go.type = "button";
+  go.addEventListener("click", ()=>{
+    setMode("rebalance");
+    if(typeof window !== "undefined" && window.scrollTo) window.scrollTo(0, 0);
+  });
+  fc.appendChild(go);
+  fc.appendChild(el("div","hint", "이번 달 적립 금액 배분과 리밸런싱은 ‘리밸런싱’ 탭에서 이어서 계산해요. 데이터 출처: Yahoo Finance 일봉·거시 지표 (ohlcv.json · macro.json)"));
+  box.appendChild(fc);
+
+  sigRedraw();
+}
+
 /* ---------- 가져오기 · 내보내기 ---------- */
 function keyOf(obj, names){
   for(let i=0;i<names.length;i++){
@@ -1951,6 +3016,14 @@ function initApp(){
   renderFgBar();
   loadMarket();
   loadFear();
+  if(mode === "signal"){
+    if(!sigData.loaded && !sigData.loading) loadSignalData();
+    renderSignal();
+  }
+  window.addEventListener("resize", ()=>{
+    clearTimeout(sigResizeT);
+    sigResizeT = setTimeout(()=>{ if(mode === "signal") sigRedraw(); }, 120);
+  });
 }
 
 if(typeof document !== "undefined" && document.getElementById && document.getElementById("modeTabs")){

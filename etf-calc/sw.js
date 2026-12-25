@@ -1,9 +1,9 @@
 /* ETF 적립 계산기 — 서비스 워커
    앱 화면은 캐시에서 바로 열고, prices.json·fear-greed.json 은 네트워크 우선으로 받아
    최신 종가·지수를 보여 주며, 오프라인이면 마지막으로 받은 값을 쓴다.
-   ※ 코드를 수정하면 CACHE_VERSION 을 v2, v3 … 로 올려 주세요. */
+   ※ 코드를 수정하면 CACHE_VERSION 을 v3, v4 … 로 올려 주세요. */
 
-const CACHE_VERSION = "v1";
+const CACHE_VERSION = "v2";
 const CACHE_NAME = "etf-calc-" + CACHE_VERSION;
 
 // 앱 셸: 오프라인에서도 바로 열리도록 미리 받아 둔다
@@ -18,7 +18,7 @@ const APP_SHELL = [
 ];
 
 // 매일 바뀌는 데이터: 네트워크 우선, 실패하면 캐시
-const DATA_FILES = ["./prices.json", "./fear-greed.json"];
+const DATA_FILES = ["./prices.json", "./fear-greed.json", "./ohlcv.json", "./macro.json"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

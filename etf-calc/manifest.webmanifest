@@ -1,7 +1,7 @@
 {
   "name": "ETF 적립 계산기",
   "short_name": "ETF 계산기",
-  "description": "월 적립 수량 계산, 보유 리밸런싱, CNN 공포·탐욕 지수를 한 화면에서 보는 개인용 계산기",
+  "description": "월 적립 수량 계산, 보유 리밸런싱, 신호·분석, CNN 공포·탐욕 지수를 한 화면에서 보는 개인용 계산기",
   "lang": "ko",
   "dir": "ltr",
   "start_url": "./",
