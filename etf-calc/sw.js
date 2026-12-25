@@ -3,7 +3,7 @@
    최신 종가·지수를 보여 주며, 오프라인이면 마지막으로 받은 값을 쓴다.
    ※ 코드를 수정하면 CACHE_VERSION 을 v3, v4 … 로 올려 주세요. */
 
-const CACHE_VERSION = "v2";
+const CACHE_VERSION = "v3";
 const CACHE_NAME = "etf-calc-" + CACHE_VERSION;
 
 // 앱 셸: 오프라인에서도 바로 열리도록 미리 받아 둔다

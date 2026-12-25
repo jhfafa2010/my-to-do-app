@@ -289,6 +289,102 @@
   .sig-notes li{margin:3px 0}
   .sig-go{width:100%;padding:11px;font-size:14px}
   .sig-btns{display:flex;flex-direction:column;gap:8px}
+  /* 2단계 · 다중 관점 스코어카드 */
+  .sc-top{display:flex;align-items:center;gap:12px}
+  .sc-donut-wrap{position:relative;flex:none;width:104px;height:104px}
+  .sc-donut{display:block;width:104px;height:104px}
+  .sc-donut-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+  .sc-donut-pct{font-size:22px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+  .sc-donut-cap{font-size:10.5px;color:var(--muted);margin-top:3px}
+  .sc-cons{flex:1;min-width:0}
+  .sc-cons-k{font-size:11px;color:var(--muted);font-weight:700}
+  .sc-cons-action{font-size:18px;font-weight:800;line-height:1.25;letter-spacing:-.3px;margin-top:2px;word-break:keep-all}
+  .sc-cons-reason{font-size:11.5px;color:var(--muted);line-height:1.45;margin-top:4px;word-break:keep-all}
+  .sc-rows{margin-top:12px;border-top:1px solid var(--line);padding-top:2px}
+  .sc-row{padding:7px 0;border-bottom:1px solid #1e2230}
+  .sc-row:last-child{border-bottom:0}
+  .sc-row-top{display:flex;align-items:center;gap:7px;font-size:12.5px;line-height:1.3}
+  .sc-row-name{font-weight:600;white-space:nowrap;flex:none}
+  .sc-row-sub{flex:1;min-width:0;font-size:10px;color:var(--muted);line-height:1.35;font-variant-numeric:tabular-nums;word-break:keep-all}
+  .sc-row-v{font-weight:800;font-variant-numeric:tabular-nums;flex:none;min-width:20px;text-align:right}
+  .sc-row .sig-badge{flex:none;font-size:10px;padding:2px 6px}
+  .sc-row-bar{height:7px;background:#1e2331;border-radius:4px;overflow:hidden;margin-top:5px}
+  .sc-row-bar i{display:block;height:100%;border-radius:4px}
+  .sc-checks{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+  .sc-check{display:flex;align-items:flex-start;gap:7px;background:#10131b;border:1px solid #263a35;border-radius:9px;padding:7px 9px;font-size:11.5px;line-height:1.5;color:#cfd6e6;word-break:keep-all}
+  .sc-check.warn{border-color:#5a4026;background:#1c1913}
+  .sc-check-ic{flex:none;font-weight:800;font-size:11px;margin-top:1px;color:#3ddc97}
+  .sc-check.warn .sc-check-ic{color:#ffb84d}
+  .sc-check b{color:#fff;font-weight:700}
+  .sc-presets{display:flex;gap:5px;margin-top:12px;background:#141722;border:1px solid var(--line);border-radius:11px;padding:4px}
+  .sc-preset{flex:1;background:transparent;color:var(--muted);border:0;border-radius:8px;padding:8px 4px;font-size:12px;font-weight:600;font-family:inherit;cursor:pointer;white-space:nowrap;line-height:1.2}
+  .sc-preset.active{background:#2b2f45;color:#fff}
+  .sc-preset:active{transform:none}
+  .sc-fit{display:flex;align-items:baseline;gap:6px;margin-top:11px}
+  .sc-fit>b{font-size:14px}
+  .sc-fit-v{margin-left:auto;font-size:12px;color:var(--muted);white-space:nowrap}
+  .sc-fit-v b{font-size:19px;color:#fff;font-variant-numeric:tabular-nums;margin-left:3px}
+  .sc-fitbar{height:6px;background:#1e2331;border-radius:3px;overflow:hidden;margin-top:6px}
+  .sc-fitbar i{display:block;height:100%;background:var(--accent);border-radius:3px}
+  .sc-lines{margin-top:8px;border-top:1px solid var(--line);padding-top:2px}
+  .sc-line{display:flex;gap:8px;padding:6px 0;font-size:12.5px;line-height:1.5;word-break:keep-all}
+  .sc-line .k{width:74px;flex:none;color:var(--muted);font-weight:600}
+  .sc-line .v{flex:1;color:#dfe5f2;min-width:0}
+  .sc-note{font-size:11px;color:var(--muted);margin-top:9px;line-height:1.55;word-break:keep-all}
+  /* 2단계 · 거시 방어 임계값 게이지 · 경고/회복 단계 */
+  .sig-mgauge{position:relative;height:7px;border-radius:4px;margin-top:8px;display:flex;overflow:hidden;background:#1e2331}
+  .sig-mgauge span{display:block;height:100%}
+  .sig-mgauge .seg-ok{background:#2a5a4a}
+  .sig-mgauge .seg-warn{background:#6a5326}
+  .sig-mgauge .seg-bad{background:#6d3444}
+  .sig-mgauge i{position:absolute;top:-2px;width:3px;height:11px;background:#fff;border-radius:2px;transform:translateX(-1.5px);box-shadow:0 0 0 1px rgba(15,17,23,.6)}
+  .sig-mticks{display:flex;justify-content:space-between;gap:3px;font-size:9.5px;color:#7c869c;margin-top:4px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .sig-steps{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+  .sig-step+.sig-step{margin-top:11px}
+  .sig-step-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:700}
+  .sig-step-v{font-size:13px;font-variant-numeric:tabular-nums}
+  .sig-step-bar{display:flex;gap:4px;margin-top:6px}
+  .sig-step-bar i{flex:1;height:7px;border-radius:3px;background:#1e2331}
+  .sig-step-bar i.on{background:#ff7b8a}
+  .sig-step.recover .sig-step-bar i.on{background:#3ddc97}
+  .sig-step-cond{font-size:11px;color:var(--muted);line-height:1.5;margin-top:5px;word-break:keep-all}
+  .sig-step-cond b{color:#dfe5f2;font-weight:600}
+  .sig-step-msg{font-size:11.5px;color:#cfd6e6;line-height:1.45;margin-top:2px;word-break:keep-all}
+  /* 2단계 · 공포·탐욕 시장 전환 · 자체 6축 */
+  .fg-tabs{display:flex;gap:4px;flex-wrap:wrap;background:#141722;border:1px solid var(--line);border-radius:11px;padding:4px;margin-bottom:10px}
+  .fg-tab{flex:1 1 auto;background:transparent;color:var(--muted);border:0;border-radius:8px;padding:8px 6px;font-size:11px;font-weight:600;font-family:inherit;cursor:pointer;white-space:nowrap;line-height:1.2}
+  .fg-tab.active{background:#2b2f45;color:#fff}
+  .fg-tab:active{transform:none}
+  .fg-hero{display:flex;align-items:center;gap:8px}
+  .fg-gauge-wrap{flex:none;width:158px}
+  .fg-gauge-box{position:relative;width:158px;height:100px}
+  .fg-gauge{display:block;width:158px;height:100px}
+  .fg-gauge-val{position:absolute;left:0;right:0;bottom:14px;text-align:center;pointer-events:none}
+  .fg-gauge-val b{font-size:28px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-1px}
+  .fg-gauge-val span{font-size:11px;color:var(--muted)}
+  .fg-gauge-ticks{display:flex;justify-content:space-between;font-size:9.5px;color:#7c869c;margin-top:-3px;padding:0 3px;white-space:nowrap}
+  .fg-hero-side{flex:1;min-width:0}
+  .fg-hero-label{font-size:19px;font-weight:800;line-height:1.2}
+  .fg-hero-sub{font-size:11.5px;color:var(--muted);margin-top:2px;word-break:keep-all}
+  .fg-cmp{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:11px}
+  .fg-cmp-box{background:#10131b;border:1px solid var(--line);border-radius:9px;padding:6px 4px;text-align:center;min-width:0}
+  .fg-cmp-box .k{font-size:10px;color:var(--muted);white-space:nowrap}
+  .fg-cmp-box .v{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.25;margin-top:1px}
+  .fg-cmp-box .z{font-size:9.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fg-axes{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
+  .fg-axis{display:flex;align-items:center;gap:8px;padding:4px 0}
+  .fg-axis .n{width:92px;flex:none;font-size:11.5px;color:#cfd6e6;white-space:nowrap}
+  .fg-axis .b{flex:1;height:6px;background:#1e2331;border-radius:3px;overflow:hidden;min-width:24px}
+  .fg-axis .b i{display:block;height:100%;border-radius:3px}
+  .fg-axis .v{width:26px;text-align:right;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;flex:none}
+  .fg-hist{display:block;width:100%;height:104px;margin-top:8px}
+  .fg-hist-foot{display:flex;justify-content:space-between;gap:8px;font-size:10.5px;color:var(--muted);margin-top:3px;font-variant-numeric:tabular-nums}
+  .fg-foot-note{font-size:11px;color:var(--muted);line-height:1.6;margin-top:10px;padding-top:8px;border-top:1px solid var(--line);word-break:keep-all}
+  .fg-foot-note b{color:#cfd6e6;font-weight:600}
+  .fg-defs{margin-top:6px}
+  .fg-defs summary{font-size:11.5px}
+  .fg-defs ul{margin:6px 0 0;padding-left:16px;font-size:11px;color:var(--muted);line-height:1.55;word-break:keep-all}
+  .fg-defs li{margin:3px 0}
   /* 좁은 화면(스마트폰)에서 단가 5자리가 잘리지 않도록 */
   @media (max-width:430px){
     body{padding:12px 10px 48px}
@@ -741,7 +837,12 @@ function setMode(m){
   save();
   applyModeUI();
   if(m === "rebalance") renderRebalance();
-  if(m === "fear") renderFear();
+  if(m === "fear"){
+    renderFear();
+    if(!macroData && !macroLoading && !macroAttempted){
+      loadMacroData().then(d=>{ if(d && mode === "fear" && fgMarket !== "cnn") renderFear(); });
+    }
+  }
   if(m === "signal"){
     if(!sigData.loaded && !sigData.loading) loadSignalData();
     renderSignal();
@@ -1712,11 +1813,343 @@ function summaryList(){
   return ul;
 }
 
+/* ---------- 2단계: 시장 전환 탭 · 자체 6축 공포·탐욕 ---------- */
+const FG_MARKETS = [
+  {id:"cnn", name:"CNN 미국(S&P500)"},
+  {id:"nasdaq", name:"나스닥"},
+  {id:"sp500", name:"S&P 500"},
+  {id:"kospi", name:"코스피"}
+];
+const FG_AXIS_NAMES = ["지수 모멘텀","하락 변동성","RSI(14)","52주(확보기간) 위치","단기 추세","장기 추세"];
+function fgZone(score){
+  const s = Math.max(0, Math.min(100, num(score)));
+  if(s <= 24) return {label:"극단공포", color:"#3b82f6"};
+  if(s <= 44) return {label:"공포", color:"#6aa9ff"};
+  if(s <= 55) return {label:"중립", color:"#8a93a8"};
+  if(s <= 75) return {label:"탐욕", color:"#f5a623"};
+  return {label:"극단탐욕", color:"#e5484d"};
+}
+function fgBand(x, band){ return Math.max(0, Math.min(100, 50 + x/band*50)); }
+
+/* macro.json 지수 일별 종가(245~250거래일)만으로 6축 점수(0~100)를 계산한다. 추가 수집 없음. */
+function buildOwnFear(marketId){
+  const s = macroData && macroData.series ? macroData.series[marketId] : null;
+  if(!s || !Array.isArray(s.values) || !Array.isArray(s.dates)) return null;
+  const v = s.values.map(x => (x === null || x === undefined || !isFinite(Number(x))) ? null : Number(x));
+  const dates = s.dates;
+  const n = v.length;
+  if(n < 40) return null;
+  const ma20 = smaSeries(v, 20), ma100 = smaSeries(v, 100);
+  const rsi = rsiSeries(v, 14);
+  let hi = -Infinity, lo = Infinity;
+  for(let i=0;i<n;i++){ if(v[i] !== null){ if(v[i] > hi) hi = v[i]; if(v[i] < lo) lo = v[i]; } }
+  const axesAt = i => {
+    if(i < 0 || i >= n || v[i] === null) return null;
+    // 1) 지수 모멘텀: 20일 수익률(±6% → 0~100)과 125일 수익률(±15% → 0~100)의 평균
+    const r20 = (i >= 20 && v[i-20]) ? (v[i]/v[i-20] - 1)*100 : 0;
+    const r125 = (i >= 125 && v[i-125]) ? (v[i]/v[i-125] - 1)*100 : null;
+    const mom = r125 === null ? fgBand(r20, 6) : (fgBand(r20, 6) + fgBand(r125, 15))/2;
+    // 2) 하락 변동성: 최근 20일 일수익률의 연율 변동성 → 낮을수록 높은 점수 (20% = 50점, 1%p마다 2점)
+    let vol = null;
+    if(i >= 20){
+      const rets = [];
+      for(let k=i-19;k<=i;k++){ if(v[k] !== null && v[k-1]) rets.push(v[k]/v[k-1] - 1); }
+      if(rets.length >= 10){
+        const mean = rets.reduce((a,b)=>a+b, 0)/rets.length;
+        const sd = Math.sqrt(rets.reduce((a,b)=>a+(b-mean)*(b-mean), 0)/rets.length);
+        vol = sd * Math.sqrt(252) * 100;
+      }
+    }
+    const volScore = vol === null ? 50 : Math.max(0, Math.min(100, 50 + (20 - vol)*2));
+    // 3) RSI(14) — 와일더 RSI 값을 그대로 점수로
+    const rv = (rsi[i] === null || rsi[i] === undefined) ? 50 : rsi[i];
+    // 4) 52주(확보기간) 위치 — 확보한 기간의 최저~최고 사이 현재 위치
+    const rangePos = hi > lo ? (v[i]-lo)/(hi-lo)*100 : 50;
+    // 5) 단기 추세 — 20일선 대비 (5% 위 = 100점)
+    const d20 = ma20[i] ? (v[i]/ma20[i] - 1)*100 : 0;
+    const sShort = Math.max(0, Math.min(100, 50 + d20*10));
+    // 6) 장기 추세 — 100일선 대비 (약 7% 위 = 100점)
+    const d100 = ma100[i] ? (v[i]/ma100[i] - 1)*100 : 0;
+    const sLong = ma100[i] ? Math.max(0, Math.min(100, 50 + d100*7)) : 50;
+    const scores = [mom, volScore, rv, rangePos, sShort, sLong].map(x => Math.max(0, Math.min(100, x)));
+    return {scores:scores, score: scores.reduce((a,b)=>a+b, 0)/6, r20:r20, r125:r125, vol:vol, rsiVal:rv, d20:d20, d100:d100};
+  };
+  const idx = n - 1;
+  const now = axesAt(idx);
+  if(!now) return null;
+  const score = Math.round(now.score);
+  const hist = [];
+  for(let i=Math.max(0, idx-29); i<=idx; i++){
+    const a = axesAt(i);
+    if(a) hist.push({i:i, date:dates[i], score:Math.round(a.score)});
+  }
+  const cmpAt = off => { const a = axesAt(idx - off); return a ? Math.round(a.score) : null; };
+  let best = null;
+  for(let i=Math.max(100, 20); i<=idx; i++){
+    const a = axesAt(i);
+    if(!a) continue;
+    if(!best || a.score > best.score) best = {date:dates[i], score:Math.round(a.score)};
+  }
+  const vals = hist.map(h=>h.score);
+  const minS = Math.min.apply(null, vals), maxS = Math.max.apply(null, vals);
+  const avgS = Math.round(vals.reduce((a,b)=>a+b, 0)/vals.length*10)/10;
+  return {marketId:marketId, dates:dates, lastDate:dates[idx], hi:hi, lo:lo, now:now, score:score, zone:fgZone(score),
+    hist:hist, prev:cmpAt(1), week:cmpAt(5), month:cmpAt(20), best:best,
+    min:minS, max:maxS, avg:avgS, n:n};
+}
+
+function fgDrawOwnGauge(score){
+  const cv = $("fgOwnGauge");
+  if(!cv) return;
+  const cssW = 158, cssH = 100;
+  const dpr = Math.min(window.devicePixelRatio || 1, 3);
+  if(cv.width !== Math.round(cssW*dpr) || cv.height !== Math.round(cssH*dpr)){
+    cv.width = Math.round(cssW*dpr); cv.height = Math.round(cssH*dpr);
+  }
+  const ctx = cv.getContext("2d");
+  if(!ctx) return;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, cssW, cssH);
+  const cx = cssW/2, cy = 92, r = 62, lw = 13;
+  const segs = [[0,25,"#2f6fed"],[25,45,"#60a5fa"],[45,56,"#64748b"],[56,76,"#f59e0b"],[76,100,"#dc2626"]];
+  ctx.lineWidth = lw;
+  ctx.lineCap = "butt";
+  segs.forEach(s=>{
+    const a0 = Math.PI + s[0]/100*Math.PI;
+    const a1 = Math.PI + s[1]/100*Math.PI;
+    ctx.strokeStyle = s[2];
+    ctx.beginPath(); ctx.arc(cx, cy, r, a0 + 0.012, a1 - 0.012); ctx.stroke();
+  });
+  const ang = Math.PI + Math.max(0, Math.min(100, score))/100*Math.PI;
+  // 짧은 바늘 + 호 위 마커 (가운데 숫자와 겹치지 않게)
+  ctx.strokeStyle = "#e9ecf3"; ctx.lineWidth = 2.5; ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(cx + Math.cos(ang)*(r - 26), cy + Math.sin(ang)*(r - 26));
+  ctx.lineTo(cx + Math.cos(ang)*(r - 6), cy + Math.sin(ang)*(r - 6));
+  ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx + Math.cos(ang)*r, cy + Math.sin(ang)*r, 4.5, 0, Math.PI*2);
+  ctx.fillStyle = "#0f1117"; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = "#e9ecf3"; ctx.stroke();
+}
+
+function fgDrawOwnHist(hist){
+  const cv = $("fgOwnHist");
+  if(!cv || !hist || !hist.length) return;
+  const cssW = Math.max(240, Math.round(cv.clientWidth || 320));
+  const cssH = 104;
+  const dpr = Math.min(window.devicePixelRatio || 1, 3);
+  if(cv.width !== Math.round(cssW*dpr) || cv.height !== Math.round(cssH*dpr)){
+    cv.width = Math.round(cssW*dpr); cv.height = Math.round(cssH*dpr);
+  }
+  const ctx = cv.getContext("2d");
+  if(!ctx) return;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, cssW, cssH);
+  const padT = 6, padB = 4, plotH = cssH - padT - padB;
+  const n = hist.length;
+  const step = cssW / n;
+  const bw = Math.max(2, step * 0.64);
+  // 50 기준선
+  ctx.strokeStyle = "#232838"; ctx.lineWidth = 1; ctx.setLineDash([3,3]);
+  const y50 = Math.round(padT + plotH/2) + 0.5;
+  ctx.beginPath(); ctx.moveTo(0, y50); ctx.lineTo(cssW, y50); ctx.stroke();
+  ctx.setLineDash([]);
+  hist.forEach((h, i)=>{
+    const x = i*step + step/2;
+    const hgt = Math.max(2, Math.max(0, Math.min(100, h.score))/100 * plotH);
+    ctx.fillStyle = fgZone(h.score).color;
+    ctx.globalAlpha = (i === n-1) ? 1 : 0.82;
+    ctx.fillRect(x - bw/2, padT + plotH - hgt, bw, hgt);
+  });
+  ctx.globalAlpha = 1;
+  const last = hist[n-1];
+  const lx = (n-1)*step + step/2;
+  const lh = Math.max(2, last.score/100*plotH);
+  ctx.strokeStyle = "#e9ecf3"; ctx.lineWidth = 1;
+  ctx.strokeRect(lx - bw/2 - 0.5, padT + plotH - lh - 0.5, bw + 1, lh + 0.5);
+}
+
 function renderFear(){
   const box = $("fearBody");
   if(!box) return;
   box.textContent = "";
 
+  // 2단계: 시장 전환 탭
+  const tabs = el("div","fg-tabs");
+  tabs.setAttribute("role","tablist");
+  tabs.setAttribute("aria-label","공포·탐욕 시장 선택");
+  FG_MARKETS.forEach(m=>{
+    const b = el("button","fg-tab" + (fgMarket === m.id ? " active" : ""), m.name);
+    b.type = "button";
+    b.setAttribute("role","tab");
+    b.setAttribute("aria-selected", fgMarket === m.id ? "true" : "false");
+    b.dataset.fgMarket = m.id;
+    b.addEventListener("click", ()=>{
+      if(fgMarket === m.id) return;
+      fgMarket = m.id;
+      renderFear();
+    });
+    tabs.appendChild(b);
+  });
+  box.appendChild(tabs);
+
+  if(fgMarket === "cnn") renderFearCnn(box);
+  else renderFearOwn(box, fgMarket);
+}
+
+function renderFearOwn(box, marketId){
+  const src = $("fearSrc");
+  if(!macroData){
+    const c = el("div","card");
+    c.appendChild(el("b","", macroLoading ? "지수 이력을 불러오는 중이에요…" : "지수 이력(macro.json)을 불러오지 못했어요"));
+    c.appendChild(el("div","hint", macroLoading ? "잠시만 기다려 주세요." : "새로고침하면 다시 시도합니다. CNN 탭은 그대로 볼 수 있어요."));
+    box.appendChild(c);
+    if(src) src.textContent = "";
+    if(macroLoading || !macroAttempted){
+      loadMacroData().then(d=>{ if(d && mode === "fear" && fgMarket === marketId) renderFear(); });
+    }
+    return;
+  }
+  const own = buildOwnFear(marketId);
+  fgOwn = own;
+  if(!own){
+    const c = el("div","card");
+    c.appendChild(el("b","", "이 시장의 지수 이력을 계산할 수 없어요"));
+    c.appendChild(el("div","hint", "macro.json에 " + marketId + " 지수 이력이 부족합니다."));
+    box.appendChild(c);
+    return;
+  }
+  const mk = FG_MARKETS.filter(m=>m.id === marketId)[0];
+
+  // 1) 반원형 게이지 + 라벨 + 비교 박스 4칸
+  const c1 = el("div","card");
+  const head = el("div","sig-sec-head");
+  head.appendChild(el("b","", "공포·탐욕 지수 · " + mk.name));
+  head.appendChild(el("span","sig-sec-side", "기준일 " + own.lastDate));
+  c1.appendChild(head);
+
+  const hero = el("div","fg-hero");
+  const gw = el("div","fg-gauge-wrap");
+  const gbox = el("div","fg-gauge-box");
+  const cv = document.createElement("canvas");
+  cv.id = "fgOwnGauge"; cv.className = "fg-gauge";
+  cv.setAttribute("role","img");
+  cv.setAttribute("aria-label", mk.name + " 자체 6축 공포·탐욕 게이지 " + own.score);
+  gbox.appendChild(cv);
+  const gv = el("div","fg-gauge-val");
+  gv.appendChild(el("b","", String(own.score)));
+  gv.appendChild(el("span","", " / 100"));
+  gbox.appendChild(gv);
+  gw.appendChild(gbox);
+  const gt = el("div","fg-gauge-ticks");
+  gt.appendChild(el("span","", "0 공포"));
+  gt.appendChild(el("span","", "50"));
+  gt.appendChild(el("span","", "100 탐욕"));
+  gw.appendChild(gt);
+  hero.appendChild(gw);
+
+  const side = el("div","fg-hero-side");
+  const zl = el("div","fg-hero-label", own.zone.label);
+  zl.style.color = own.zone.color;
+  side.appendChild(zl);
+  side.appendChild(el("div","fg-hero-sub", "자체 6축 평균 " + own.score + " / 100"));
+  side.appendChild(el("div","fg-hero-sub", mk.name + " 일별 종가 · " + own.n + "거래일"));
+  hero.appendChild(side);
+  c1.appendChild(hero);
+
+  const cmp = el("div","fg-cmp");
+  const mkCmp = (label, val, zText)=>{
+    const d = el("div","fg-cmp-box");
+    d.appendChild(el("div","k", label));
+    const vEl = el("div","v", val === null ? "–" : String(val));
+    if(val !== null) vEl.style.color = fgZone(val).color;
+    d.appendChild(vEl);
+    d.appendChild(el("div","z", val === null ? "–" : (zText || fgZone(val).label)));
+    return d;
+  };
+  cmp.appendChild(mkCmp("전일", own.prev));
+  cmp.appendChild(mkCmp("1주", own.week));
+  cmp.appendChild(mkCmp("1개월", own.month));
+  cmp.appendChild(mkCmp("기간최대", own.best ? own.best.score : null, own.best ? (fgZone(own.best.score).label + " · " + own.best.date.slice(5)) : "–"));
+  c1.appendChild(cmp);
+
+  // 2) 6축 세부 가로 막대
+  const axes = el("div","fg-axes");
+  own.now.scores.forEach((s, i)=>{
+    const r = el("div","fg-axis");
+    r.appendChild(el("span","n", FG_AXIS_NAMES[i]));
+    const b = el("div","b");
+    const bi = document.createElement("i");
+    bi.style.width = Math.max(0, Math.min(100, s)) + "%";
+    bi.style.background = fgZone(s).color;
+    b.appendChild(bi);
+    r.appendChild(b);
+    r.appendChild(el("span","v", String(Math.round(s))));
+    axes.appendChild(r);
+  });
+  c1.appendChild(axes);
+
+  // 3) 최근 30거래일 일별 지수 막대그래프 + 최저/평균/최고
+  const hc = el("div");
+  hc.style.marginTop = "12px";
+  hc.style.borderTop = "1px solid var(--line)";
+  hc.style.paddingTop = "9px";
+  const hb = el("b","", "최근 " + own.hist.length + "거래일 일별 지수");
+  hb.style.fontSize = "13.5px";
+  hc.appendChild(hb);
+  const hcv = document.createElement("canvas");
+  hcv.id = "fgOwnHist"; hcv.className = "fg-hist";
+  hcv.setAttribute("role","img");
+  hcv.setAttribute("aria-label", mk.name + " 최근 " + own.hist.length + "거래일 자체 공포·탐욕 지수 막대그래프");
+  hc.appendChild(hcv);
+  const foot = el("div","fg-hist-foot");
+  foot.appendChild(el("span","", own.hist[0].date.slice(5) + " → " + own.hist[own.hist.length-1].date.slice(5) + " · " + own.hist.length + "거래일"));
+  foot.appendChild(el("span","", "최저 " + own.min + " · 평균 " + own.avg + " · 최고 " + own.max));
+  hc.appendChild(foot);
+  c1.appendChild(hc);
+
+  // 4) 하단 각주 — CNN 공식 점수와 구분
+  const note = el("div","fg-foot-note");
+  if(fg && isFinite(Number(fg.score))){
+    note.appendChild(document.createTextNode("CNN 미국 공포·탐욕(S&P 500 기준) "));
+    note.appendChild(el("b","", String(Math.round(Number(fg.score))) + " " + (fg.ratingKo || fgZone(Number(fg.score)).label)));
+    note.appendChild(document.createTextNode(" · " + String(fg.updatedKst || fg.updated || "").slice(5, 10) + "  /  "));
+  }
+  note.appendChild(el("b","", "자체 6축 산출(임의 보정 없음 · 참고용)"));
+  note.appendChild(document.createTextNode(" · 기준일 " + own.lastDate + " · " + mk.name + " 일별 종가 " + own.n + "거래일 · 각 축 0(공포)~100(탐욕) · 구간 0~24 극단공포, 25~44 공포, 45~55 중립, 56~75 탐욕, 76~100 극단탐욕" + (marketId !== "kospi" ? " · VIX " + macroTextVal(macroData, "vix") + " 참고" : "")));
+  c1.appendChild(note);
+
+  // 5) 계산 방법
+  const det = document.createElement("details");
+  det.className = "fg-defs";
+  const dsum = document.createElement("summary");
+  dsum.textContent = "6축 계산 방법 보기";
+  det.appendChild(dsum);
+  const dul = el("ul");
+  [
+    "지수 모멘텀 — 최근 20일 수익률(±6%를 0~100으로)과 125일 수익률(±15%를 0~100으로)의 평균. 상승률이 클수록 점수가 높아요.",
+    "하락 변동성 — 최근 20일 일수익률의 연율 변동성. 낮을수록 점수가 높아요(20%를 50점으로, 1%p 차이마다 2점).",
+    "RSI(14) — 와일더 방식 RSI 값을 그대로 0~100 점수로 써요.",
+    "52주(확보기간) 위치 — 확보한 약 1년 이력의 최저~최고 사이에서 현재 지수가 어디쯤인지(최저 0, 최고 100).",
+    "단기 추세 — 20일선 대비. 20일선과 같으면 50점, 5% 위면 100점, 5% 아래면 0점이에요.",
+    "장기 추세 — 100일선 대비. 100일선과 같으면 50점, 약 7% 위면 100점, 7% 아래면 0점이에요.",
+    "종합 — 6개 축의 단순 평균(가중·보정 없음). 구간은 CNN과 같은 5단계(극단공포·공포·중립·탐욕·극단탐욕)를 써요.",
+    "CNN 지수는 CNN이 공개한 값이고, 나스닥·S&P 500·코스피는 이 계산기가 macro.json의 지수 일별 종가 이력만으로 따로 계산한 참고치예요. 투자 조언이 아닙니다."
+  ].forEach(t=> dul.appendChild(el("li","", t)));
+  det.appendChild(dul);
+  c1.appendChild(det);
+
+  box.appendChild(c1);
+
+  if(src){
+    src.textContent = "";
+    src.appendChild(document.createTextNode("출처: Yahoo Finance 지수 일별 종가(macro.json) · 저장 " + (macroData.updatedAtKst || macroData.asOf || "")));
+  }
+  // DOM에 붙인 뒤 캔버스 그리기
+  fgDrawOwnGauge(own.score);
+  fgDrawOwnHist(own.hist);
+}
+
+function renderFearCnn(box){
   const score = (fg && isFinite(Number(fg.score))) ? Number(fg.score) : null;
   const b = bucketFor(score);
 
@@ -1852,12 +2285,16 @@ const SIGNAL_HOT   = {boll:96, stoch:88, cci:140, rsi:75};
 
 const MACRO_ITEMS = [
   {key:"vix", name:"VIX", fmt:v=>v.toFixed(2), lv:v=> v<20?0:(v<30?1:2),
+   lo:10, hi:45, th:[20,30], tick:["10","20","30","45"],
    note:["20 미만 — 변동성 낮음, 추세 지속 여건","20~30 — 변동성 커짐, 주의","30 이상 — 공포 구간, 분할매수 준비"]},
   {key:"dxy", name:"달러인덱스", fmt:v=>v.toFixed(2), lv:v=> v<103?0:(v<106?1:2),
+   lo:95, hi:112, th:[103,106], tick:["95","103","106","112"],
    note:["103 미만 — 달러 약세, 위험자산에 유리","103~106 — 달러 강세 진행","106 이상 — 달러 강세, 위험자산 압박"]},
   {key:"us10y", name:"미 10년물 금리", fmt:v=>v.toFixed(3)+"%", lv:v=> v<4.2?0:(v<5?1:2),
+   lo:3, hi:6, th:[4.2,5], tick:["3%","4.2","5.0","6%"],
    note:["4.2% 미만 — 금리 부담 낮음","4.2~5.0% — 긴축 부담 커지는 중","5% 이상 — 할인율 상승, 성장주 부담"]},
   {key:"usdkrw", name:"원/달러 환율", fmt:v=>Math.round(v).toLocaleString("ko-KR")+"원", lv:v=> v<1350?0:(v<1450?1:2),
+   lo:1200, hi:1520, th:[1350,1450], tick:["1,200","1,350","1,450","1,520"],
    note:["1,350 미만 — 원화 안정","1,350~1,450 — 환율 부담 커짐","1,450 이상 — 환율 불안, 수입물가 압박"]}
 ];
 const MACRO_LV = ["안정","주의","경계"];
@@ -1872,6 +2309,24 @@ let sigInd = null;
 let sigCalc = null;
 let sigDrag = null;
 let sigResizeT = 0;
+
+/* 2단계: 성향 프리셋 · 스코어카드 · 자체 6축 공포·탐욕 */
+const SIG_PRESET_LS = "etf-calc:sigPreset";
+const SIG_PRESETS = [
+  {id:"dca", name:"정액 적립형", weights:{trend:20, mr:30, supply:20, macro:30}},
+  {id:"contrarian", name:"역발상 분할형", weights:{trend:15, mr:40, supply:25, macro:20}},
+  {id:"defensive", name:"보수적 방어형", weights:{trend:30, mr:15, supply:15, macro:40}}
+];
+let sigPreset = "dca";
+try{
+  const sp = localStorage.getItem(SIG_PRESET_LS);
+  if(sp && SIG_PRESETS.some(p=>p.id === sp)) sigPreset = sp;
+}catch(e){}
+let scNow = null;          // 마지막으로 계산한 스코어카드 모델
+
+let macroData = null, macroLoading = false, macroAttempted = false, macroWaiters = [];
+let fgMarket = "cnn";      // cnn | nasdaq | sp500 | kospi
+let fgOwn = null;          // 자체 6축 계산 결과
 
 function sigFmtPrice(v){ return Math.round(num(v)).toLocaleString("ko-KR"); }
 function sigBadge(text, cls){ return el("span", "sig-badge" + (cls ? " " + cls : ""), text); }
@@ -2092,14 +2547,34 @@ function macroWarnCount(macro){
   return any ? n : null;
 }
 
+function fetchOhlcvJson(){
+  return fetch("ohlcv.json", {cache:"no-store"}).then(r=>{ if(!r.ok) throw new Error("ohlcv.json HTTP " + r.status); return r.json(); });
+}
+function fetchMacroJson(){
+  return fetch("macro.json", {cache:"no-store"}).then(r=>{ if(!r.ok) throw new Error("macro.json HTTP " + r.status); return r.json(); });
+}
+/* macro.json은 신호·분석(거시 방어·스코어카드)과 공포·탐욕(자체 6축) 탭이 함께 쓴다 */
+function loadMacroData(){
+  if(macroData) return Promise.resolve(macroData);
+  if(macroLoading) return new Promise(res=> macroWaiters.push(res));
+  macroAttempted = true;
+  macroLoading = true;
+  return fetchMacroJson().then(d=>{ macroData = (d && d.latest) ? d : null; })
+    .catch(()=>{ macroData = null; })
+    .then(()=>{
+      macroLoading = false;
+      const ws = macroWaiters; macroWaiters = [];
+      ws.forEach(f=>f(macroData));
+      return macroData;
+    });
+}
 function loadSignalData(){
   if(sigData.loading) return;
   sigData.loading = true;
   sigData.errMsg = "";
-  const getJson = url => fetch(url, {cache:"no-store"}).then(r=>{ if(!r.ok) throw new Error(url + " HTTP " + r.status); return r.json(); });
   Promise.all([
-    getJson("ohlcv.json"),
-    getJson("macro.json").catch(()=> null)
+    fetchOhlcvJson(),
+    loadMacroData()
   ]).then(res=>{
     const ohlcv = res[0], macro = res[1];
     if(!ohlcv || !ohlcv.symbols || !Array.isArray(ohlcv.dates)) throw new Error("ohlcv.json 형식이 올바르지 않아요");
@@ -2400,6 +2875,389 @@ function sigRedraw(){
   if(rng) rng.textContent = sigInd.dates[start] + " ~ " + sigInd.dates[end-1] + " · " + count + "봉";
 }
 
+/* ---------- 2단계: 다중 관점 스코어카드 ---------- */
+function sigClamp100(x){ return Math.max(0, Math.min(100, x)); }
+function sigStanceOf(score){ return score >= 60 ? "buy" : (score >= 40 ? "wait" : "avoid"); }
+const SIG_STANCE_KO = {buy:"매수", wait:"대기", avoid:"회피"};
+const SIG_STANCE_CLS = {buy:"ok", wait:"", avoid:"info"};
+function sigStanceColor(st){ return st === "buy" ? "#3ddc97" : (st === "avoid" ? "#5b7cfa" : "#ffb84d"); }
+
+/* 최근 10거래일: 20봉 고점을 0.2% 넘게 넘어섰다가 종가가 다시 그 선 아래로 내려온 자리 = Fake 돌파 */
+function sigFakeBreakouts(ind, idx){
+  const out = [];
+  for(let i=Math.max(20, idx-9); i<=idx; i++){
+    let ph = -Infinity;
+    for(let k=i-20;k<i;k++){ if(ind.h[k] !== null && ind.h[k] > ph) ph = ind.h[k]; }
+    if(!(ph > 0) || ind.h[i] === null || ind.c[i] === null) continue;
+    if(ind.h[i] > ph * 1.002 && ind.c[i] < ph){
+      const oo = (ind.o[i] === null || ind.o[i] === undefined) ? ind.c[i] : ind.o[i];
+      const rng = Math.max(1e-9, ind.h[i] - ind.l[i]);
+      out.push({i:i, high:ind.h[i], line:ph, wick:(ind.h[i] - Math.max(oo, ind.c[i])) / rng});
+    }
+  }
+  return out;
+}
+/* 2차 하락 신호: 60봉 저점 이후 반등해 20일선을 회복했다가 다시 아래로 내려온 경우 */
+function sigSecondDrop(ind, idx){
+  let lowIdx = -1;
+  for(let i=Math.max(0, idx-59); i<=idx; i++){
+    if(ind.l[i] === null || ind.l[i] === undefined) continue;
+    if(lowIdx < 0 || ind.l[i] < ind.l[lowIdx]) lowIdx = i;
+  }
+  if(lowIdx < 0) return null;
+  const low60 = ind.l[lowIdx];
+  const rebound = low60 > 0 ? (ind.c[idx]/low60 - 1)*100 : 0;
+  let crossedUp = false;
+  for(let i=lowIdx+1; i<=idx; i++){
+    if(ind.ma20[i] !== null && ind.c[i] !== null && ind.c[i] >= ind.ma20[i]){ crossedUp = true; break; }
+  }
+  const ma20Now = ind.ma20[idx];
+  const belowNow = ma20Now !== null && ind.c[idx] < ma20Now;
+  return {lowIdx:lowIdx, low60:low60, rebound:rebound, crossedUp:crossedUp, belowNow:belowNow,
+    rebreak: crossedUp && belowNow, ma20Now:ma20Now};
+}
+function sigAvg60(ind, idx){
+  let s = 0, n = 0;
+  for(let i=Math.max(0, idx-59); i<=idx; i++){
+    if(ind.c[i] === null || ind.c[i] === undefined) continue;
+    s += ind.c[i]; n++;
+  }
+  return n ? s/n : null;
+}
+function macroLvSum(macro){
+  if(!macro || !macro.latest) return null;
+  let sum = 0, any = false;
+  MACRO_ITEMS.forEach(it=>{
+    const lat = macro.latest[it.key];
+    if(lat && typeof lat.value === "number"){ any = true; sum += it.lv(lat.value); }
+  });
+  return any ? sum : null;
+}
+function macroTextVal(macro, key){
+  const lat = macro && macro.latest ? macro.latest[key] : null;
+  if(!lat || typeof lat.value !== "number") return "–";
+  if(key === "usdkrw") return Math.round(lat.value).toLocaleString("ko-KR");
+  if(key === "us10y") return lat.value.toFixed(2) + "%";
+  return lat.value.toFixed(2);
+}
+
+function computePerspectives(ind, calc, macro){
+  const idx = calc.idx;
+  // 1) 추세 추종 — 100일선·20주선 위치, MA 정배열/역배열, 100일선 기울기(20일)
+  let ts = 50;
+  ts += calc.above ? 12 : -12;
+  if(calc.week20 !== null) ts += calc.close >= calc.week20 ? 8 : -8;
+  const ma20 = ind.ma20[idx], ma60 = ind.ma60[idx], ma100 = ind.ma100[idx];
+  let align = "혼조";
+  if(ma20 !== null && ma60 !== null && ma100 !== null){
+    if(ma20 > ma60 && ma60 > ma100){ ts += 8; align = "정배열"; }
+    else if(ma20 < ma60 && ma60 < ma100){ ts -= 8; align = "역배열"; }
+  }
+  const slope = (idx >= 20 && ind.ma100[idx-20]) ? (ind.ma100[idx]/ind.ma100[idx-20] - 1)*100 : 0;
+  ts += Math.max(-12, Math.min(12, slope*3));
+  const trend = Math.round(sigClamp100(ts));
+
+  // 2) 평균 회귀·역발상 — 볼린저 %B, 스토캐스틱 %K, CCI, RSI (3초 판단과 같은 식)
+  const sBoll = calc.pctB === null ? 50 : sigClamp100(55 - (calc.pctB - 55)*0.85);
+  const sStoch = calc.k === null ? 50 : sigClamp100(55 - (calc.k - 55)*0.7);
+  const sCci = calc.cci === null ? 50 : sigClamp100(55 - calc.cci*0.2);
+  const sRsi = calc.rsi === null ? 50 : sigClamp100(55 - (calc.rsi - 50)*1.5);
+  const meanRev = Math.round((sBoll + sStoch + sCci + sRsi)/4);
+
+  // 3) 수급·가격행동 — 20봉 평균 대비 거래량, Fake 돌파, 60봉 저점 대비 반등, 60봉 평균단가 대비 위치
+  let vol20 = 0, c20 = 0, vol5 = 0, c5 = 0;
+  for(let i=Math.max(0, idx-19); i<=idx; i++){ if(ind.v[i] !== null && ind.v[i] !== undefined){ vol20 += ind.v[i]; c20++; } }
+  for(let i=Math.max(0, idx-4); i<=idx; i++){ if(ind.v[i] !== null && ind.v[i] !== undefined){ vol5 += ind.v[i]; c5++; } }
+  const volRatio = (c20 && c5 && vol20 > 0) ? (vol5/c5)/(vol20/c20) : null;
+  const fakes = sigFakeBreakouts(ind, idx);
+  const sec = sigSecondDrop(ind, idx);
+  const avg60 = sigAvg60(ind, idx);
+  const rebound = sec ? sec.rebound : 0;
+  const pos60 = avg60 ? (calc.close/avg60 - 1)*100 : 0;
+  let sup = 50;
+  if(volRatio !== null) sup += Math.max(-10, Math.min(10, (volRatio - 1)*30));
+  sup += fakes.length ? -Math.min(18, 12*fakes.length) : 6;
+  sup += Math.max(-10, Math.min(10, (rebound - 4)*2.5));
+  sup += Math.max(-10, Math.min(10, pos60*4));
+  const supply = Math.round(sigClamp100(sup));
+
+  // 4) 매크로·환율 리스크 — 경계 2 / 주의 1 / 안정 0 합계에 따라 감점
+  const lvSum = macroLvSum(macro);
+  const macroScore = lvSum === null ? 50 : Math.round(sigClamp100(100 - lvSum*12));
+  const mw = macroWarnCount(macro);
+  const weekTxt = calc.week20 === null ? "20주선 –" : (calc.close >= calc.week20 ? "20주선 위" : "20주선↓");
+  const lineTxt = calc.above ? "100일선 위" : "100일선";
+  return {
+    trend:{score:trend, sub:lineTxt + " " + pctSign(calc.ma100Pct) + " · " + weekTxt + " · " + align + " · 기울기 " + (slope >= 0 ? "+" : "") + slope.toFixed(1) + "%"},
+    mr:{score:meanRev, sub:"%B " + (calc.pctB === null ? "–" : calc.pctB.toFixed(0)) + " · %K " + (calc.k === null ? "–" : calc.k.toFixed(0)) + " · CCI " + (calc.cci === null ? "–" : calc.cci.toFixed(0)) + " · RSI " + (calc.rsi === null ? "–" : calc.rsi.toFixed(0))},
+    supply:{score:supply, sub:"거래량 ×" + (volRatio === null ? "–" : volRatio.toFixed(2)) + " · Fake " + fakes.length + " · 저점 " + (rebound >= 0 ? "+" : "") + rebound.toFixed(1) + "% · 평단 " + (pos60 >= 0 ? "+" : "") + pos60.toFixed(1) + "%"},
+    macro:{score:macroScore, missing:lvSum === null, sub:lvSum === null ? "거시 데이터 없음" : ("경계 " + (mw === null ? "–" : mw + "/4") + " · VIX " + macroTextVal(macro, "vix") + " · 달러 " + macroTextVal(macro, "dxy") + " · 금리 " + macroTextVal(macro, "us10y") + " · 환율 " + macroTextVal(macro, "usdkrw"))},
+    checks:{fakes:fakes, second:sec, avg60:avg60, pos60:pos60, rebound:rebound},
+    mw:mw
+  };
+}
+
+function consensusOf(p, calc, preset, mw){
+  const w = preset.weights;
+  const parts = [
+    {key:"trend", name:"추세 추종", w:w.trend, score:p.trend.score},
+    {key:"mr", name:"평균 회귀·역발상", w:w.mr, score:p.mr.score},
+    {key:"supply", name:"수급·가격행동", w:w.supply, score:p.supply.score},
+    {key:"macro", name:"매크로·환율 리스크", w:w.macro, score:p.macro.score}
+  ];
+  let weighted = 0, total = 0;
+  const sw = {buy:0, wait:0, avoid:0}, cnt = {buy:0, wait:0, avoid:0};
+  parts.forEach(x=>{
+    x.stance = sigStanceOf(x.score);
+    weighted += x.score * x.w; total += x.w;
+    sw[x.stance] += x.w; cnt[x.stance]++;
+  });
+  weighted = Math.round(weighted / total);
+  let dom = "buy";
+  ["wait","avoid"].forEach(k=>{
+    if(sw[k] > sw[dom] || (sw[k] === sw[dom] && cnt[k] > cnt[dom])) dom = k;
+  });
+  const agree = Math.round(sw[dom] / total * 100);
+  let action = "대기 (관망)";
+  if(calc.state === "hot" || calc.hotN >= 3) action = "과열 · 리밸런싱 검토";
+  else if(weighted >= 62) action = dom === "buy" ? "분할 매수 합의" : "분할 매수 우세";
+  else if(weighted >= 50) action = "평소 적립 우세";
+  else if(weighted >= 38) action = "대기 (관망)";
+  else action = "방어 우선 · 비중 점검";
+  const reason = "4개 관점 중 " + cnt[dom] + "개가 " + SIG_STANCE_KO[dom] + " (가중 " + agree + "%) · 100일선 " + (calc.above ? "위 " : "아래 ") + pctSign(calc.ma100Pct) + " · 거시 경고 " + (mw === null ? "–" : mw + "/4");
+  return {parts:parts, weighted:weighted, dom:dom, agree:agree, action:action, reason:reason};
+}
+
+function presetFit(id, p, calc, lvSum){
+  if(id === "dca"){
+    const st = calc.state === "calm" ? 25 : (calc.state === "dip" ? 10 : (calc.state === "panic" ? 0 : -25));
+    const mAdj = lvSum === null ? 0 : Math.round((8 - lvSum) * 2.5);
+    return Math.round(sigClamp100(55 + st + mAdj));
+  }
+  if(id === "contrarian") return Math.round(sigClamp100(p.mr.score*0.8 + p.macro.score*0.2));
+  return Math.round(sigClamp100((100 - p.trend.score)*0.4 + (100 - p.mr.score)*0.25 + (100 - p.macro.score)*0.35));
+}
+function presetLines(id, p, calc, cons, mw){
+  const close = calc.close, ma100 = calc.levels.ma100, first = calc.levels.first, second = calc.levels.second, hot = calc.levels.hot;
+  const rel = v => pctSign((v/close - 1)*100);
+  const mwTxt = mw === null ? "거시 데이터 없음" : ("거시 경고 " + mw + "/4");
+  const stTxt = {calm:"평소 적립하기 좋은 보통 자리", dip:"눌림 자리", panic:"공포 구간", hot:"과열 구간"}[calc.state] || "보통 자리";
+  if(id === "contrarian"){
+    return [
+      ["상황", "평균 회귀 점수 " + p.mr.score + "/100 — " + (p.mr.score >= 60 ? "단기 과매도(공포) 구간" : (p.mr.score >= 45 ? "중립권" : "단기 반등으로 과열 쪽"))],
+      ["진입", "1차 " + won(first) + "(" + rel(first) + ") 1차 분할 · 2차 " + won(second) + "(" + rel(second) + ") 2차 분할 — " + ((calc.buyN >= 3 || calc.state === "panic") ? "매수 기준 일부 충족" : "4개 기준 " + calc.buyN + "/4, 아직 대기")],
+      ["방어/대기", "100일선 " + (calc.above ? "위" : "아래") + " · " + mwTxt + " — 2차 이탈이 나오면 이번 달 추가 매수는 쉽니다."],
+      ["목표/리밸런싱", "과열 경계 " + won(hot) + "(" + rel(hot) + ") 부근에서 분할 청산, 나머지는 적립 유지."]
+    ];
+  }
+  if(id === "defensive"){
+    return [
+      ["상황", "추세 " + p.trend.score + " · 거시 " + p.macro.score + " — " + ((cons.dom === "avoid" || p.macro.score < 45) ? "방어가 필요한 자리" : "위험은 낮지만 방어 기준은 유지")],
+      ["진입", "현금 50~60% 유지, 1차 " + won(first) + "(" + rel(first) + ") 이하에서만 30% 이하 소액."],
+      ["방어/대기", "100일선 " + won(ma100) + " 회복 전까지 추가 매수 금지 · " + mwTxt],
+      ["목표/리밸런싱", "과열 경계 " + won(hot) + " 부근 분할 청산 · 목표 비율 이탈 시 리밸런싱."]
+    ];
+  }
+  return [
+    ["상황", "100일선 " + (calc.above ? "위" : "아래") + " " + pctSign(calc.ma100Pct) + " · " + stTxt + " — " + cons.action],
+    ["진입", "매달 정해진 날에 정해진 비율로 매수. 추가 매수는 1차 " + won(first) + "(" + rel(first) + "), 2차 " + won(second) + "(" + rel(second) + ") 이하에서만."],
+    ["방어/대기", "100일선 " + won(ma100) + " 아래에서는 한 번에 큰 금액을 넣지 않기 · " + mwTxt],
+    ["목표/리밸런싱", "과열 경계 " + won(hot) + "(" + rel(hot) + ") 부근에서 비중이 목표보다 커진 종목은 리밸런싱 검토."]
+  ];
+}
+
+function drawScorecardDonut(pct, color){
+  const cv = $("scDonut");
+  if(!cv) return;
+  const css = 104;
+  const dpr = Math.min(window.devicePixelRatio || 1, 3);
+  if(cv.width !== Math.round(css*dpr) || cv.height !== Math.round(css*dpr)){
+    cv.width = Math.round(css*dpr); cv.height = Math.round(css*dpr);
+  }
+  const ctx = cv.getContext("2d");
+  if(!ctx) return;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, css, css);
+  const cx = css/2, cy = css/2, r = 40, lw = 12;
+  ctx.lineWidth = lw; ctx.lineCap = "round";
+  ctx.strokeStyle = "#232838";
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI*2); ctx.stroke();
+  const frac = Math.max(0, Math.min(100, pct)) / 100;
+  if(frac > 0.005){
+    ctx.strokeStyle = color;
+    ctx.beginPath(); ctx.arc(cx, cy, r, -Math.PI/2, -Math.PI/2 + Math.PI*2*frac); ctx.stroke();
+  }
+}
+
+function scCheckRow(parent, ok, title, detail){
+  const div = el("div", "sc-check" + (ok ? "" : " warn"));
+  div.appendChild(el("span", "sc-check-ic", ok ? "✓" : "⚠"));
+  const tx = el("span");
+  tx.appendChild(el("b", "", title));
+  tx.appendChild(document.createTextNode(" " + detail));
+  div.appendChild(tx);
+  parent.appendChild(div);
+}
+
+function buildScorecard(ind, calc, macro, mw){
+  const p = computePerspectives(ind, calc, macro);
+  const lvSum = macroLvSum(macro);
+  const card = el("div", "card sc-card");
+  const head = el("div", "sig-sec-head");
+  head.appendChild(el("b", "", "다중 관점 스코어카드"));
+  head.appendChild(el("span", "sig-sec-side", "매매법 4개 합의 · 일봉 " + (ind.dates[calc.idx] || "")));
+  card.appendChild(head);
+
+  const top = el("div", "sc-top");
+  const dw = el("div", "sc-donut-wrap");
+  const cv = document.createElement("canvas");
+  cv.id = "scDonut"; cv.className = "sc-donut";
+  cv.setAttribute("role", "img");
+  cv.setAttribute("aria-label", "4개 관점 합의 일치도 도넛");
+  dw.appendChild(cv);
+  const dc = el("div", "sc-donut-center");
+  const pctEl = el("div", "sc-donut-pct", "–");
+  dc.appendChild(pctEl);
+  dc.appendChild(el("div", "sc-donut-cap", "일치도"));
+  dw.appendChild(dc);
+  top.appendChild(dw);
+
+  const cons = el("div", "sc-cons");
+  const consK = el("div", "sc-cons-k", "합의 행동");
+  const consAct = el("div", "sc-cons-action", "–");
+  const consReason = el("div", "sc-cons-reason", "");
+  cons.appendChild(consK); cons.appendChild(consAct); cons.appendChild(consReason);
+  top.appendChild(cons);
+  card.appendChild(top);
+
+  const rows = el("div", "sc-rows");
+  card.appendChild(rows);
+  const checks = el("div", "sc-checks");
+  card.appendChild(checks);
+
+  const pres = el("div", "sc-presets");
+  pres.setAttribute("role", "tablist");
+  pres.setAttribute("aria-label", "매매 성향 프리셋");
+  SIG_PRESETS.forEach(ps=>{
+    const b = el("button", "sc-preset" + (sigPreset === ps.id ? " active" : ""), ps.name);
+    b.type = "button";
+    b.setAttribute("role", "tab");
+    b.setAttribute("aria-selected", sigPreset === ps.id ? "true" : "false");
+    b.dataset.scPreset = ps.id;
+    b.addEventListener("click", ()=>{
+      if(sigPreset === ps.id) return;
+      sigPreset = ps.id;
+      try{ localStorage.setItem(SIG_PRESET_LS, sigPreset); }catch(e){}
+      document.querySelectorAll(".sc-preset[data-sc-preset]").forEach(x=>{
+        const on = x.dataset.scPreset === sigPreset;
+        x.classList.toggle("active", on);
+        x.setAttribute("aria-selected", on ? "true" : "false");
+      });
+      updateScorecard();
+    });
+    pres.appendChild(b);
+  });
+  card.appendChild(pres);
+
+  const fit = el("div", "sc-fit");
+  const fitName = el("b", "", "");
+  fit.appendChild(fitName);
+  const fitV = el("span", "sc-fit-v", "현재 적합도");
+  const fitNum = el("b", "", "–");
+  fitV.appendChild(fitNum);
+  fit.appendChild(fitV);
+  card.appendChild(fit);
+  const fitBar = el("div", "sc-fitbar");
+  const fitI = document.createElement("i");
+  fitI.style.width = "0%";
+  fitBar.appendChild(fitI);
+  card.appendChild(fitBar);
+
+  const lines = el("div", "sc-lines");
+  card.appendChild(lines);
+
+  card.appendChild(el("div", "sc-note", "4개 관점 점수를 성향 프리셋 가중치로 평균한 값이 62 이상이면 분할 매수, 50 이상 평소 적립, 38 이상 대기, 그 아래는 방어 우선으로 읽습니다. 관점 점수·적합도는 참고용 계산이며 투자 조언이 아닙니다."));
+
+  scNow = {p:p, calc:calc, mw:mw, lvSum:lvSum, dates:ind.dates, els:{
+    rows:rows, checks:checks, consK:consK, consAct:consAct, consReason:consReason,
+    fitName:fitName, fitNum:fitNum, fitBar:fitI, lines:lines, pct:pctEl
+  }};
+  updateScorecard();
+  return card;
+}
+
+function updateScorecard(){
+  if(!scNow || !scNow.els) return;
+  const m = scNow, els = m.els, p = m.p, calc = m.calc;
+  const preset = SIG_PRESETS.filter(x=>x.id === sigPreset)[0] || SIG_PRESETS[0];
+  const cons = consensusOf(p, calc, preset, m.mw);
+  els.pct.textContent = cons.agree + "%";
+  els.consK.textContent = "합의 행동 · " + preset.name;
+  els.consAct.textContent = cons.action;
+  els.consReason.textContent = cons.reason;
+  drawScorecardDonut(cons.agree, sigStanceColor(cons.dom));
+
+  // 4개 관점 막대
+  els.rows.textContent = "";
+  cons.parts.forEach(x=>{
+    const row = el("div", "sc-row");
+    const rt = el("div", "sc-row-top");
+    rt.appendChild(el("span", "sc-row-name", x.name));
+    rt.appendChild(el("span", "sc-row-sub", p[x.key].sub));
+    rt.appendChild(el("span", "sc-row-v", String(x.score)));
+    rt.appendChild(sigBadge(SIG_STANCE_KO[x.stance], SIG_STANCE_CLS[x.stance]));
+    row.appendChild(rt);
+    const bar = el("div", "sc-row-bar");
+    const bi = document.createElement("i");
+    bi.style.width = Math.max(0, Math.min(100, x.score)) + "%";
+    bi.style.background = sigStanceColor(x.stance);
+    bar.appendChild(bi);
+    row.appendChild(bar);
+    els.rows.appendChild(row);
+  });
+
+  // 체크 배지 3줄 (실제 계산 결과)
+  els.checks.textContent = "";
+  const ch = p.checks;
+  const fk = ch.fakes;
+  if(fk.length === 0){
+    scCheckRow(els.checks, true, "Fake 돌파 없음", "최근 10거래일 동안 20봉 고점을 넘었다가 종가가 다시 아래로 밀린 자리가 없습니다.");
+  }else{
+    const lastF = fk[fk.length-1];
+    scCheckRow(els.checks, false, "Fake 돌파 주의", "최근 10거래일 중 " + fk.length + "번(최근 " + String(m.dates[lastF.i] || "").slice(5) + ", 고점 " + sigFmtPrice(lastF.high) + "원) 20봉 고점을 윗꼬리로 찍고 종가가 다시 아래로 밀렸습니다.");
+  }
+  const sec = ch.second;
+  if(!sec){
+    scCheckRow(els.checks, true, "2차 하락 신호 없음", "저점 데이터가 부족해 계산하지 못했습니다.");
+  }else if(sec.rebreak){
+    scCheckRow(els.checks, false, "2차 하락 신호 주의", "60봉 저점 대비 +" + sec.rebound.toFixed(1) + "% 반등 뒤 20일선(" + sigFmtPrice(sec.ma20Now) + "원)을 다시 이탈했습니다.");
+  }else{
+    const tail = sec.crossedUp ? ("20일선(" + sigFmtPrice(sec.ma20Now) + "원) 위 유지") : "아직 20일선 회복 전(재이탈 아님)";
+    scCheckRow(els.checks, true, "2차 하락 신호 없음", "60봉 저점 대비 +" + sec.rebound.toFixed(1) + "% 반등 — " + tail + ".");
+  }
+  const pos60 = ch.pos60, avg60 = ch.avg60;
+  if(avg60 === null){
+    scCheckRow(els.checks, true, "평균 단가 위", "60봉 평균 단가를 계산할 데이터가 부족합니다.");
+  }else if(pos60 >= 0){
+    scCheckRow(els.checks, true, "평균 단가 위", "60봉 평균 단가 " + won(avg60) + " 위 +" + pos60.toFixed(1) + "% — 본전 정리 압력은 낮습니다.");
+  }else{
+    scCheckRow(els.checks, false, "평균 단가 아래", "60봉 평균 단가 " + won(avg60) + " 아래 " + pos60.toFixed(1) + "% — 물린 매물의 본전 정리 압력이 남아 있습니다.");
+  }
+
+  // 성향 프리셋 적합도 + 4줄 요약
+  const fit = presetFit(preset.id, p, calc, m.lvSum);
+  els.fitName.textContent = preset.name;
+  els.fitNum.textContent = String(fit);
+  els.fitBar.style.width = fit + "%";
+  els.lines.textContent = "";
+  presetLines(preset.id, p, calc, cons, m.mw).forEach(r=>{
+    const ln = el("div", "sc-line");
+    ln.appendChild(el("span", "k", r[0]));
+    ln.appendChild(el("span", "v", r[1]));
+    els.lines.appendChild(ln);
+  });
+}
+
 function renderSignal(){
   const box = $("sigBody");
   if(!box) return;
@@ -2530,6 +3388,10 @@ function renderSignal(){
   jc.appendChild(det);
   box.appendChild(jc);
 
+  // 2-1) 2단계: 다중 관점 스코어카드 (3초 판단 바로 아래)
+  box.appendChild(buildScorecard(ind, calc, macro, mw));
+  updateScorecard();   // 카드를 DOM에 붙인 뒤 도넛 캔버스를 그린다
+
   // 3) 거시 방어 미니 바
   const mc = el("div","card");
   const mhead = el("div","sig-sec-head");
@@ -2559,6 +3421,20 @@ function renderSignal(){
       }
       cell.appendChild(mv);
       cell.appendChild(el("div","sig-msub", it.note[lv]));
+      // 2단계: 임계값 위치 게이지 바 (안정·주의·경계 구간 위에 현재 수치 표시)
+      const gw = el("div","sig-mgauge");
+      const f1 = Math.max(0, Math.min(1, (it.th[0] - it.lo)/(it.hi - it.lo)));
+      const f2 = Math.max(0, Math.min(1, (it.th[1] - it.lo)/(it.hi - it.lo)));
+      const seg1 = el("span","seg-ok"); seg1.style.width = (f1*100) + "%"; gw.appendChild(seg1);
+      const seg2 = el("span","seg-warn"); seg2.style.width = Math.max(0, (f2 - f1)*100) + "%"; gw.appendChild(seg2);
+      const seg3 = el("span","seg-bad"); seg3.style.width = Math.max(0, (1 - f2)*100) + "%"; gw.appendChild(seg3);
+      const mark = document.createElement("i");
+      mark.style.left = (Math.max(0, Math.min(1, (lat.value - it.lo)/(it.hi - it.lo))) * 100) + "%";
+      gw.appendChild(mark);
+      cell.appendChild(gw);
+      const ticks = el("div","sig-mticks");
+      it.tick.forEach(t=> ticks.appendChild(el("span","", t)));
+      cell.appendChild(ticks);
       if(lat.date) cell.appendChild(el("div","sig-mdate", lat.date));
     }else{
       cell.appendChild(el("div","sig-mval","–"));
@@ -2583,6 +3459,70 @@ function renderSignal(){
     });
     mc.appendChild(ref);
   }
+  // 2단계: 경고 단계 (X/4) · 회복 단계 (X/3)
+  const lvNow = macro && macro.latest ? MACRO_ITEMS.map(it=>{
+    const lat = macro.latest[it.key];
+    return (lat && typeof lat.value === "number") ? it.lv(lat.value) : null;
+  }) : [null,null,null,null];
+  const warnKnown = lvNow.some(x=>x !== null);
+  const wcnt = lvNow.filter(x=>x === 2).length;
+  const steps = el("div","sig-steps");
+
+  const warnStep = el("div","sig-step");
+  const wtop = el("div","sig-step-top");
+  wtop.appendChild(el("span","", "경고 단계 (" + (warnKnown ? wcnt + "/4" : "–/4") + ")"));
+  warnStep.appendChild(wtop);
+  const wbar = el("div","sig-step-bar");
+  for(let i=0;i<4;i++) wbar.appendChild(el("i", (warnKnown && i < wcnt) ? "on" : ""));
+  warnStep.appendChild(wbar);
+  if(warnKnown){
+    const wMet = [], wUnmet = [];
+    MACRO_ITEMS.forEach((it, i)=>{ (lvNow[i] === 2 ? wMet : wUnmet).push(it.name); });
+    const cond = el("div","sig-step-cond");
+    cond.appendChild(el("b","", "경계 충족 "));
+    cond.appendChild(document.createTextNode(wMet.length ? wMet.join(", ") : "없음"));
+    cond.appendChild(document.createTextNode(" · "));
+    cond.appendChild(el("b","", "미충족 "));
+    cond.appendChild(document.createTextNode(wUnmet.length ? wUnmet.join(", ") : "없음"));
+    warnStep.appendChild(cond);
+    warnStep.appendChild(el("div","sig-step-msg", wcnt === 0 ? "네 지표 모두 안정 구간이에요. 거시 경고가 없습니다."
+      : (wcnt <= 2 ? "경계 지표가 " + wcnt + "개 — 추가매수는 나눠서 조금씩만 하는 게 안전해요."
+                   : "경계 지표가 " + wcnt + "개 — 새 매수보다 방어·대기 쪽이 안전해요.")));
+  }else{
+    warnStep.appendChild(el("div","sig-step-cond", "거시 지표를 불러오지 못해 단계를 계산하지 못했어요."));
+  }
+  steps.appendChild(warnStep);
+
+  const mVal = k => (macro && macro.latest && macro.latest[k] && typeof macro.latest[k].value === "number") ? macro.latest[k].value : null;
+  const rvix = mVal("vix"), rdxy = mVal("dxy"), rus10 = mVal("us10y"), rkrw = mVal("usdkrw");
+  const recConds = [
+    {ok: rvix !== null && rvix < 20, lab:"① VIX 20 미만"},
+    {ok: rdxy !== null && rkrw !== null && rdxy < 103 && rkrw < 1350, lab:"② 달러 103 · 원/달러 1,350 아래"},
+    {ok: rus10 !== null && rus10 < 4.2, lab:"③ 미 10년물 4.2% 아래"}
+  ];
+  const recKnown = rvix !== null || rdxy !== null || rus10 !== null || rkrw !== null;
+  const recN = recConds.filter(c=>c.ok).length;
+  const recStep = el("div","sig-step recover");
+  const rtop = el("div","sig-step-top");
+  rtop.appendChild(el("span","", "회복 단계 (" + (recKnown ? recN + "/3" : "–/3") + ")"));
+  recStep.appendChild(rtop);
+  const rbar = el("div","sig-step-bar");
+  recConds.forEach(c=> rbar.appendChild(el("i", c.ok ? "on" : "")));
+  recStep.appendChild(rbar);
+  if(recKnown){
+    const rcond = el("div","sig-step-cond");
+    rcond.appendChild(el("b","", "충족 "));
+    rcond.appendChild(document.createTextNode(recConds.filter(c=>c.ok).map(c=>c.lab).join(", ") || "없음"));
+    rcond.appendChild(document.createTextNode(" · "));
+    rcond.appendChild(el("b","", "미충족 "));
+    rcond.appendChild(document.createTextNode(recConds.filter(c=>!c.ok).map(c=>c.lab).join(", ") || "없음"));
+    recStep.appendChild(rcond);
+    recStep.appendChild(el("div","sig-step-msg", recN === 3 ? "세 조건 모두 충족 — 거시 부담이 줄어 위험자산 비중을 정상으로 돌려볼 수 있어요."
+      : (recN === 0 ? "아직 회복 조건을 충족하지 못했어요. 방어 기준을 유지하세요."
+                    : recN + "/3 충족 — 나머지 조건이 채워질 때까지 방어 기준을 유지하세요.")));
+  }
+  steps.appendChild(recStep);
+  mc.appendChild(steps);
   mc.appendChild(el("div","hint", macro ? ("macro.json 갱신 " + (macro.updatedAtKst || macro.asOf || "")) : "macro.json을 불러오지 못했어요."));
   box.appendChild(mc);
 
@@ -3022,7 +3962,13 @@ function initApp(){
   }
   window.addEventListener("resize", ()=>{
     clearTimeout(sigResizeT);
-    sigResizeT = setTimeout(()=>{ if(mode === "signal") sigRedraw(); }, 120);
+    sigResizeT = setTimeout(()=>{
+      if(mode === "signal") sigRedraw();
+      if(mode === "fear" && fgMarket !== "cnn" && fgOwn){
+        fgDrawOwnGauge(fgOwn.score);
+        fgDrawOwnHist(fgOwn.hist);
+      }
+    }, 120);
   });
 }
 
